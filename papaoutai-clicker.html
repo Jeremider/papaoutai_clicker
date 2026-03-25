@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Papaoutai Clicker - Edition Ultime</title>
+<style>
+*{user-select:none;margin:0;padding:0;box-sizing:border-box;}
+body{height:100vh;overflow:hidden;font-family:Arial, sans-serif;background: linear-gradient(180deg,#6ec6ff,#f7e1a0);display:flex;flex-direction:column;align-items:center;transition: 0.5s;}
+#videoBg { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; display: none; pointer-events: none; border: none; }
+h1{font-size:36px;margin:15px;color:#222;text-shadow:0 3px 6px rgba(0,0,0,0.3);}
+.slogan{font-style:italic; color:#444; margin-bottom:10px; font-size:14px; text-align:center; padding:0 10px;}
+#score{font-size:28px;font-weight:bold;color:#111;background:rgba(255,255,255,0.5);padding:6px 14px;border-radius:10px;margin-bottom:10px;text-align:center;z-index:10;}
+
+/* Frenzy UI */
+#frenzyContainer { position: fixed; top: 15px; left: 15px; background: rgba(0,0,0,0.7); padding: 10px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 100;}
+.meter { width: 120px; height: 18px; background: #444; border-radius: 10px; overflow: hidden; border: 2px solid #222;}
+.meter-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #ff00ff, #00ffff); transition: width 0.3s; }
+#frenzyBtn { background: #444; color: #888; font-weight: bold; padding: 8px 12px; border: none; border-radius: 8px; cursor: not-allowed; transition: 0.2s;}
+#frenzyBtn.ready { background: linear-gradient(90deg, #ff00ff, #00ffff); color: white; cursor: pointer; animation: pulse 1s infinite; }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+
+.frenzy-active::after {
+    content: ""; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+    background: linear-gradient(45deg, rgba(255,0,0,0.2), rgba(0,255,255,0.2), rgba(255,0,255,0.2));
+    background-size: 400% 400%; z-index: 1999; pointer-events: none; mix-blend-mode: color-burn; animation: rainbowGlow 3s ease infinite;
+}
+@keyframes rainbowGlow { 0% { background-position: 0% 50%; } 100% { background-position: 100% 50%; } }
+
+.frenzyText {
+    position: fixed; font-weight: bold; font-size: 70px; color: transparent;
+    background: linear-gradient(90deg, #ff00ff, #00ffff, #ffea00, #ff00ff);
+    background-size: 200% auto; -webkit-background-clip: text; z-index: 1998;
+    pointer-events: none; text-transform: uppercase;
+    animation: flyAcross 1.5s cubic-bezier(0.25, 1, 0.5, 1) forwards, gradientMove 2s linear infinite;
+    filter: drop-shadow(0 0 10px rgba(255,255,255,0.8));
+}
+.frenzyImg { position: fixed; width: 80px; z-index: 1997; pointer-events: none; animation: fall 1.5s linear forwards; }
+
+@keyframes gradientMove { 0% { background-position: 0% center; } 100% { background-position: 200% center; } }
+@keyframes flyAcross {
+    0% { left: -30%; transform: scale(0.5) rotate(-20deg); opacity: 0; }
+    50% { left: 50%; transform: translate(-50%, 0) scale(1.3) rotate(0deg); opacity: 1; }
+    100% { left: 130%; transform: scale(0.5) rotate(20deg); opacity: 0; }
+}
+
+.baguette{width:260px;cursor:pointer;margin:10px auto;transition:0.1s;filter:drop-shadow(0 6px 12px rgba(0,0,0,0.3));z-index:10; border-radius: 10px;}
+.baguette:hover{transform:scale(1.05);}
+.baguette:active{transform:scale(0.92);}
+
+.buttons{display:flex; justify-content:center; flex-wrap:wrap; gap:10px; width:95%; max-width:1000px; margin-top:15px; z-index:10;}
+.upBtn, #eatCroissant, #moreUpgradesBtn, #hardReset, #saveGame, .creditsBtn{
+    padding:10px 15px; border:none; border-radius:12px;
+    background:linear-gradient(#ff9d2f,#ff7b00); color:white;
+    font-weight:bold; cursor:pointer; font-size:15px;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 0 #b35900;
+    flex: 1 1 140px;
+    min-width: 120px;
+}
+.upBtn:hover:not(:disabled), #eatCroissant:hover, #moreUpgradesBtn:hover, #hardReset:hover, #saveGame:hover, .creditsBtn:hover{ transform: scale(1.08); box-shadow: 0 6px 0 #b35900; }
+.upBtn:active:not(:disabled), #eatCroissant:active, #moreUpgradesBtn:active, #hardReset:active, #saveGame:active, .creditsBtn:active{ transform: scale(0.95); box-shadow: 0 2px 0 #b35900; }
+.upBtn:disabled{background: #888 !important; color: #ccc !important; cursor: not-allowed; opacity: 0.6; box-shadow: none; transform: none;}
+
+#moreUpgradesPanel { position: fixed; top: 50px; right: -300px; width: 280px; height: calc(100vh - 100px); background: rgba(0,0,0,0.85); border-radius: 20px 0 0 20px; padding: 20px; color: white; transition: right 0.3s; z-index: 50; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;}
+#moreUpgradesPanel.open { right: 0; }
+#moreUpgradesBtn { position: fixed; top: 15px; right: 15px; z-index: 51; width: auto; font-size: 14px;}
+.moreBtnSlot { width: 100%; text-align: left; padding: 12px; border: 1px solid #ff9d2f; border-radius: 10px; background: rgba(255,157,47,0.1); cursor: pointer; color: white;}
+.moreBtnSlot:hover:not(:disabled) { background: rgba(255,157,47,0.2); }
+.moreBtnSlot p { font-size: 13px; color: #ccc; }
+.moreBtnSlot h4 { color: #ff9d2f; margin-bottom: 5px; }
+.moreBtnSlot:disabled { background: rgba(136,136,136,0.2) !important; border-color: #888 !important; cursor: not-allowed; opacity: 0.6; }
+.moreBtnSlot:disabled h4 { color: #aaa; }
+
+#croissantBox {
+    position: fixed; bottom: 15px; right: 15px; width: 120px; background: rgba(255,255,255,0.8);
+    border-radius: 10px; padding: 10px; display: none; flex-direction: column; align-items: center; z-index: 50;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+}
+#croissantBox img { width: 80px; margin-bottom: 5px; }
+.croissant-bar { width: 100%; height: 12px; background: #ddd; border-radius: 6px; overflow: hidden; }
+.croissant-fill { height: 100%; width: 0%; background: #ff9d2f; }
+#eatCroissant { width: 80%; margin-top: 10px; font-size: 11px; padding: 6px 10px; flex: none; min-width: auto; }
+
+#hardReset{position:fixed;bottom:50px;left:12px;padding:6px 10px;background:red;color:white;border-radius:6px;cursor:pointer;z-index:100; border:none; font-size:14px;}
+#saveGame{position:fixed;bottom:12px;left:12px;padding:6px 10px;background:green;color:white;border-radius:6px;cursor:pointer;z-index:100; border:none; font-size:14px;}
+
+.float{position:absolute;font-weight:bold;font-size:24px;color:#222;z-index:999;pointer-events:none;animation:jump 0.8s forwards; text-shadow: 1px 1px white;}
+@keyframes jump{0%{opacity:1;transform:translateY(0);} 100%{opacity:0;transform:translateY(-80px);}}
+
+#quizOverlay, #creditsScene{position:fixed;top:0;left:0;width:100%;height:100%;display:none;justify-content:center;align-items:center;z-index:2000;background:rgba(0,0,0,0.92);}
+#creditsScene{background:black; color:white; flex-direction:column; z-index:9000; text-align:center;}
+#creditsScene img{width:260px; border-radius:20px; border:4px solid gold; margin-bottom:20px;}
+
+.falling-eiffel { position: absolute; width: 60px; z-index: 1000; cursor: pointer;}
+@keyframes fall { from {top: -80px;} to {top: 100vh;} }
+
+#cheatMenu{position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); background:black; color:lime; padding:25px; border:2px solid lime; display:none; z-index:5000; text-align:center;}
+</style>
+</head>
+<body id="gameBody">
+<iframe id="videoBg" width="560" height="315" src="https://www.youtube.com/embed/oiKj0Z_Xnjc?autoplay=1&mute=1&loop=1&playlist=oiKj0Z_Xnjc&controls=0&origin=https://google.com" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+
+<div id="frenzyContainer">
+    <div class="frenzy-row">
+        <div class="meter"><div id="fMeterFill" class="meter-fill"></div></div>
+        <span id="fMeterText" style="color:white; font-size:12px;">0/20</span>
+    </div>
+    <button id="frenzyBtn" disabled>ACTIVER FRENZY</button>
+</div>
+<h1>Papaoutai Clicker</h1>
+<p class="slogan" id="mainSlogan">Haal <b>10.000.000</b> baguettes om papaoutai te worden!!!</p>
+<div id="score">0 baguettes</div>
+<img id="baguette" class="baguette" src="https://panamarbakery.com/public/Image/2025/10/131256-baguettebocatamaxiexpress120g_Galeria.png">
+<div class="buttons">
+    <button id="buyClick" class="upBtn"></button>
+    <button id="buyCps" class="upBtn"></button>
+    <button id="buyMbappe" class="upBtn"></button>
+    <button id="buyEiffel" class="upBtn"></button>
+    <button id="buyCroissant" class="upBtn"></button>
+</div>
+<button id="moreUpgradesBtn">Plus d'Upgrades</button>
+<button id="hardReset">Harde Reset</button>
+<button id="saveGame">Handmatig Opslaan</button>
+
+<div id="moreUpgradesPanel">
+    <button id="buyAutoCroissant" class="moreBtnSlot"><h4>Auto Croissant (100K)</h4><p>Automatisch eten</p></button>
+    <button id="buySpacebarClick" class="moreBtnSlot"><h4>Spatiebalk (5M)</h4><p>Druk om te klikken</p></button>
+    <button id="buyFasterMbappe" class="moreBtnSlot"><h4>Vliegensvlug Mbappé (8M)</h4><p>Gaat vliegensvlug</p></button>
+    <button id="buyPapaoutaiBg" class="moreBtnSlot"><h4>Papaoutai Clip (12M)</h4><p>Beleef de clip</p></button>
+    <button id="buyAngelique" class="moreBtnSlot" style="margin-top:5px; border-color: gold; color: gold;"><h4>Angelique Upgrade (10M)</h4><p>???</p></button>
+    <button id="buyYvo" class="moreBtnSlot" style="margin-top:10px; border-color: #00ff00; color: #00ff00;"><h4>Yvo Upgrade (50M)</h4><p>De Ultieme Transformatie</p></button>
+</div>
+
+<div id="croissantBox">
+    <img id="croissantImg" src="https://optimise2.assets-servd.host/bridor-new/production/uploads/59103_side_W.png?w=1200&auto=compress%2Cformat&fit=crop&dm=1655312074&s=efff3ab7abded93884f0a2007dea00c1">
+    <div class="croissant-bar"><div id="croissantFill" class="croissant-fill"></div></div>
+    <button id="eatCroissant">MANGER</button>
+</div>
+
+<div id="quizOverlay">
+    <div style="background:white; padding:30px; border-radius:20px; text-align:center; max-width:400px;">
+        <h2 id="quizQuestion">?</h2>
+        <div id="quizOptions"></div>
+        <button id="hintBtn" class="upBtn" style="width: auto; margin-top:10px; font-size:12px;">Indice (Hint)?</button>
+        <p id="hintBox" style="display:none; background:#ffffcc; padding:5px; margin-top:10px; font-size:12px;"></p>
+    </div>
+</div>
+<div id="creditsScene">
+    <img src="https://image2url.com/r2/default/images/1774300858369-71f474de-c560-477d-9588-f84ad4cff09d.jpeg">
+    <h2 style="color:gold; font-size:32px;">FÉLICITATIONS!</h2>
+    <div style="margin-top:40px; color:#aaa;">
+        GEMAAKT DOOR:<br>
+        <b style="color:white; font-size:22px; letter-spacing:1px;">TREVOR, JEREMI, JAKUB, ERIK, JASPER</b>
+    </div>
+    <div style="margin-top:30px; display:flex; gap:15px; justify-content:center;">
+        <button onclick="document.getElementById('creditsScene').style.display='none'" class="creditsBtn" style="background:lightblue; color:black;">VERDER SPELEN</button>
+        <button onclick="hardReset()" class="creditsBtn" style="background:red;">HARDE RESET</button>
+    </div>
+</div>
+<div id="cheatMenu">
+    <h3>🛠 ADMIN PANEL</h3>
+    <input type="number" id="cheatVal" placeholder="Baguettes..." style="padding:5px; margin:10px;">
+    <br>
+    <button onclick="score+=parseInt(document.getElementById('cheatVal').value || 0)">ADD</button>
+    <button onclick="correctAnswers=20;updateFrenzyUI()">MAX FRENZY</button>
+    <button onclick="document.getElementById('cheatMenu').style.display='none'">CLOSE</button>
+</div>
+
+<audio id="music" loop><source src="https://image2url.com/r2/default/audio/1774282443251-f3265d83-3538-4e04-862e-cd7aca06a2cc.mp3" type="audio/mpeg"></audio>
+<audio id="clickSound"><source src="https://image2url.com/r2/default/audio/1774373400192-f0c05b8d-bb8b-4934-8c8f-cd3e2aa45532.mp3" type="audio/mpeg"></audio>
+<audio id="buySound"><source src="https://image2url.com/r2/default/audio/1774373413997-768a3536-1594-4d8b-9e8c-843e99d79383.mp3" type="audio/mpeg"></audio>
+<audio id="croissantSFX"><source src="https://image2url.com/r2/default/audio/1774373426189-e1526487-195f-4d92-b4b1-840be6dcd695.mp3" type="audio/mpeg"></audio>
+
+<script>
+let score=0, clickValue=1, clickPrice=25, cps=0, cpsPrice=150, growth=1.25;
+let mbappePrice=800, mbappeCount=0, mbappeGain=5, mbappes=[];
+let eiffelPrice=5000, eiffelValue=50, eiffelCount=0;
+let croissantPrice=10000, croissantValue=100, croissantLevel=0, croissantProg=0, isCroissantFilling=false;
+let autoCroissantActive=false, spacebarActive=false, fastMbappeActive=false, angeliqueUpgradeActive=false, yvoActive=false;
+let correctAnswers=0, upgradeCounter=0, isFrenzy=false, musicOn=false;
+let maxScore=0, creditsShown=false, papaBgActive=false;
+let cheatCombo = "";
+let lastTime = Date.now();
+const YVO_IMG = "https://pbs.twimg.com/profile_images/1653459256782225408/N5RZYX7X_400x400.jpg";
+
+const questions = [
+    {q:"Quelle est la forme 'tu' de 'avoir'?", a:["as", "a", "avez", "ont"], c:0, h:"pensez à: j'ai, tu ..."},
+    {q:"Quelle est la forme 'nous' de 'être'?", a:["sommes", "êtes", "sont", "suis"], c:0, h:"pensez à: je suis, tu es, il est, nous ..."},
+    {q:"Quelle est la forme 'ils' de 'aller'?", a:["vont", "vons", "allez", "va"], c:0, h:"pensez à: je vais, tu vas, il va, ils ..."},
+    {q:"Quelle est la forme 'je' de 'faire'?", a:["fait", "fais", "faites", "faisons"], c:1, h:"pensez à: je ..."},
+    {q:"Comment dis-tu 'wij hebben gehad'?", a:["nous avons eu", "nous sommes eu", "nous ont eu", "nous avons fait"], c:0, h:"Avoir (nous avons) + eu."},
+    {q:"Comment dis-tu 'ik ben geweest'?", a:["j'ai été", "je suis été", "j'ai eu", "j'ai allé"], c:0, h:"Uitzondering! j'ai été."},
+    {q:"Comment dis-tu 'zij is aangekomen'?", a:["Elle est arrivée", "Elle a arrivé", "Elle est arrivé", "Elle ont arrivé"], c:0, h:"Être + voltooid deelwoord past zich aan (+e voor vrouwelijk)."},
+    {q:"Traduis: 'mijn vriend (m)'", a:["mon copain", "ma copain", "mes copain", "mon copine"], c:0, h:"mon = mijn (mannelijk)."},
+    {q:"Traduis: 'onze (mv)'", a:["notre", "nos", "vos", "leur"], c:1, h:"Notre = enkelvoud, nos = meervoud."},
+    {q:"Traduis: 'een grijze kat (m)'", a:["un chat gris", "un chat grise", "un chat grises", "un chat griss"], c:0, h:"Gris (mannelijk)."},
+    {q:"Traduis: 'goede (v)'", a:["bonne", "bon", "bons", "bonnes"], c:0, h:"Bonne (vrouwelijk)."},
+    {q:"Traduis: 'nieuw (v)'", a:["nouvelle", "nouveau", "nouveaux", "nouvelles"], c:0, h:"Nouvelle (vrouwelijk)."},
+    {q:"Traduis: 'deze man (homme)'", a:["cet homme", "ce homme", "cette homme", "ces homme"], c:0, h:"cet = deze (mannelijk voor klinker/h)."},
+    {q:"Traduis: 'ik kijk niet'", a:["je ne regarde pas", "je pas regarde", "je ne pas regarde", "je regarde ne pas"], c:0, h:"ne + werkwoord + pas."},
+    {q:"Traduis: 'ik houd niet van (aimer)'", a:["je n'aime pas", "je ne aime pas", "je aime ne pas", "je pas aime"], c:0, h:"ne wordt n' voor een klinker."},
+    {q:"Traduis: 'er is geen'", a:["il n'y a pas", "il y ne a pas", "il y a ne pas", "il ne y a pas"], c:0, h:"Il n'y a pas."},
+    {q:"Traduis: 'niets'", a:["ne ... rien", "ne ... plus", "ne ... jamais", "ne ... pas encore"], c:0, h:"rien = niets."},
+    {q:"Traduis: 'ik ga Parijs bezoeken'", a:["je vais visiter Paris", "j'ai visité Paris", "je visiter Paris", "je va visiter Paris"], c:0, h:"Aller (je vais) + hele werkwoord."}
+];
+
+function format(n){ return Math.floor(n).toLocaleString('nl-NL'); }
+function playClick(){ document.getElementById("clickSound").currentTime=0; document.getElementById("clickSound").play(); }
+function playBuy(){ document.getElementById("buySound").currentTime=0; document.getElementById("buySound").play(); }
+function playCroissantSFX(){ document.getElementById("croissantSFX").currentTime=0; document.getElementById("croissantSFX").play(); }
+
+function showFloatText(x, y, value) {
+    let f = document.createElement("div"); f.className = "float"; f.textContent = "+" + format(value);
+    f.style.left = x + "px"; f.style.top = y + "px"; document.body.appendChild(f);
+    setTimeout(() => f.remove(), 800);
+}
+
+function update(){
+    let now = Date.now();
+    let dt = (now - lastTime) / 1000;
+    lastTime = now;
+    if (score > maxScore) maxScore = score;
+    if(score >= 10000000 && !creditsShown) { document.getElementById("creditsScene").style.display="flex"; creditsShown = true; }
+    let mult = isFrenzy ? 1.5 : 1;
+    score += (cps * mult) * dt;
+    mbappes.forEach(m => {
+        let baseVel = fastMbappeActive ? 8 : 4; 
+        let s = isFrenzy ? 2 * baseVel : baseVel; 
+        m.x += m.dx * s; m.y += m.dy * s;
+        let bounced = false;
+        if(m.x <= 0) { m.dx = 1; bounced = true; m.x = 0; }
+        if(m.x >= window.innerWidth - 60) { m.dx = -1; bounced = true; m.x = window.innerWidth - 60; }
+        if(m.y <= 0) { m.dy = 1; bounced = true; m.y = 0; }
+        if(m.y >= window.innerHeight - 80) { m.dy = -1; bounced = true; m.y = window.innerHeight - 80; }
+        m.el.style.left = m.x + "px"; m.el.style.top = m.y + "px";
+        if(bounced) { score += mbappeGain * mult; showFloatText(m.x + 30, m.y + 20, mbappeGain * mult); }
+    });
+    if (croissantLevel > 0) {
+        document.getElementById("croissantBox").style.display = "flex";
+        if (isCroissantFilling || autoCroissantActive) {
+            croissantProg += (24 * mult) * dt;
+            if (croissantProg >= 100) triggerCroissantPayout();
+        }
+        document.getElementById("croissantFill").style.width = Math.min(croissantProg, 100) + "%";
+    }
+    if (eiffelCount > 0 && Math.random() < (eiffelCount * mult * dt / 13)) spawnFallingEiffel();
+    const currencyName = yvoActive ? "yvos" : "baguettes";
+    document.getElementById("score").textContent = format(score) + " " + currencyName;
+    if(yvoActive){
+        document.getElementById("buyClick").innerHTML = `Yvo<br>🥖 ${format(clickPrice)}`;
+        document.getElementById("buyCps").innerHTML = `Yvo<br>⚙️ 🥖 ${format(cpsPrice)}`;
+        document.getElementById("buyMbappe").innerHTML = `Yvo<br>⚽ 🥖 ${format(mbappePrice)}`;
+        document.getElementById("buyEiffel").innerHTML = `Yvo<br>🗼 🥖 ${format(eiffelPrice)}`;
+        document.getElementById("buyCroissant").innerHTML = `Yvo<br>🥐 🥖 ${format(croissantPrice)}`;
+        document.getElementById("buyAutoCroissant").querySelector("h4").textContent = "Yvo (100K)";
+        document.getElementById("buySpacebarClick").querySelector("h4").textContent = "Yvo (5M)";
+        document.getElementById("buyFasterMbappe").querySelector("h4").textContent = "Yvo (8M)";
+        document.getElementById("buyPapaoutaiBg").querySelector("h4").textContent = "Yvo (12M)";
+        document.getElementById("buyAngelique").querySelector("h4").textContent = "Yvo (10M)";
+        document.getElementById("buyYvo").querySelector("h4").textContent = "Yvo (50M)";
+        document.getElementById("mainSlogan").innerHTML = `Haal <b>10.000.000</b> yvos om yvo te worden!!!`;
+    } else {
+        document.getElementById("buyClick").innerHTML = `Force de Clic<br>🥖 ${format(clickPrice)}`;
+        document.getElementById("buyCps").innerHTML = `Auto-Boulanger<br>⚙️ 🥖 ${format(cpsPrice)}`;
+        document.getElementById("buyMbappe").innerHTML = `Mbappé<br>⚽ 🥖 ${format(mbappePrice)}`;
+        document.getElementById("buyEiffel").innerHTML = `Tour Eiffel<br>🗼 🥖 ${format(eiffelPrice)}`;
+        document.getElementById("buyCroissant").innerHTML = `Croissant<br>🥐 🥖 ${format(croissantPrice)}`;
+    }
+    document.getElementById("buyClick").disabled = score < clickPrice;
+    document.getElementById("buyCps").disabled = score < cpsPrice;
+    document.getElementById("buyMbappe").disabled = score < mbappePrice;
+    document.getElementById("buyEiffel").disabled = score < eiffelPrice;
+    document.getElementById("buyCroissant").disabled = score < croissantPrice;
+    document.getElementById('buyAutoCroissant').disabled = score < 100000 || autoCroissantActive;
+    document.getElementById('buySpacebarClick').disabled = score < 5000000 || spacebarActive;
+    document.getElementById('buyFasterMbappe').disabled = score < 8000000 || fastMbappeActive;
+    document.getElementById('buyPapaoutaiBg').disabled = (score < 12000000 || papaBgActive || yvoActive);
+    document.getElementById('buyAngelique').disabled = (score < 10000000 || angeliqueUpgradeActive || yvoActive);
+    document.getElementById('buyYvo').disabled = score < 50000000 || yvoActive;
+    requestAnimationFrame(update);
+}
+
+document.getElementById("baguette").onclick=(e)=>{
+    if(!musicOn){document.getElementById("music").play(); musicOn=true;}
+    playClick();
+    let v = clickValue * (isFrenzy ? 1.5 : 1); 
+    score += v;
+    showFloatText(e.clientX, e.clientY, v);
+};
+
+function eatCroissant() {
+    if (croissantLevel > 0) {
+        isCroissantFilling = true;
+        croissantProg += (autoCroissantActive ? 8 : 4);
+        if (croissantProg >= 100) triggerCroissantPayout();
+    }
+}
+document.getElementById("eatCroissant").onclick = eatCroissant;
+
+function triggerCroissantPayout() {
+    let gain = croissantValue * (isFrenzy ? 1.5 : 1);
+    score += gain;
+    croissantProg = 0;
+    isCroissantFilling = false;
+    playCroissantSFX();
+    let cb = document.getElementById("croissantBox").getBoundingClientRect();
+    showFloatText(cb.left + 50, cb.top, gain);
+}
+
+function applyYvoVisuals() {
+    if(!yvoActive) return;
+    document.body.style.background = `url(${YVO_IMG}) center/cover no-repeat fixed`;
+    document.getElementById('baguette').src = YVO_IMG;
+    document.getElementById('croissantImg').src = YVO_IMG;
+    mbappes.forEach(m => m.el.src = YVO_IMG);
+}
+
+function buy(t){
+    if(yvoActive && (t=='pb' || t=='ang')) return;
+    let s=false;
+    if(t=='c'&&score>=clickPrice){score-=clickPrice; clickValue += 1.5; clickPrice*=1.3; s=true;}
+    if(t=='s'&&score>=cpsPrice){score-=cpsPrice; cps+=2; cpsPrice*=growth; s=true;}
+    if(t=='m'&&score>=mbappePrice){score-=mbappePrice; mbappeCount++; mbappePrice*=1.3; mbappeGain*=1.15; spawnMbappe(); s=true;}
+    if(t=='e'&&score>=eiffelPrice){score-=eiffelPrice; eiffelPrice*=1.4; eiffelValue*=1.3; eiffelCount++; s=true;}
+    if(t=='cr'&&score>=croissantPrice){score-=croissantPrice; croissantLevel++; croissantValue*=1.25; croissantPrice*=1.4; s=true;}
+    if(t=='ac'&&score>=100000&&!autoCroissantActive){score-=100000; autoCroissantActive=true; s=true;}
+    if(t=='sb'&&score>=5000000&&!spacebarActive){score-=5000000; spacebarActive=true; s=true;}
+    if(t=='fm'&&score>=8000000&&!fastMbappeActive){score-=8000000; fastMbappeActive=true; s=true;}
+    if(t=='pb'&&score>=12000000&&!papaBgActive){score-=12000000; papaBgActive=true; playPapaoutaiVideo(); s=true;}
+    if(t=='ang'&&score>=10000000&&!angeliqueUpgradeActive){score-=10000000; angeliqueUpgradeActive=true; if(!yvoActive) document.getElementById('baguette').src = "https://image2url.com/r2/default/images/1774378844117-445d5405-b162-430e-ad1b-eff727ceff28.png"; s=true;}
+    if(t=='yvo'&&score>=50000000&&!yvoActive){score-=50000000; yvoActive=true; applyYvoVisuals(); s=true;}
+    if(s){ playBuy(); if(!isFrenzy){ upgradeCounter++; if(upgradeCounter>=3){upgradeCounter=0; triggerQuiz();} } }
+}
+
+document.getElementById("buyClick").onclick=()=>buy('c');
+document.getElementById("buyCps").onclick=()=>buy('s');
+document.getElementById("buyMbappe").onclick=()=>buy('m');
+document.getElementById("buyEiffel").onclick=()=>buy('e');
+document.getElementById("buyCroissant").onclick=()=>buy('cr');
+document.getElementById("moreUpgradesBtn").onclick=()=>{ document.getElementById('moreUpgradesPanel').classList.toggle('open'); };
+document.getElementById("buyAutoCroissant").onclick=()=>buy('ac');
+document.getElementById("buySpacebarClick").onclick=()=>buy('sb');
+document.getElementById("buyFasterMbappe").onclick=()=>buy('fm');
+document.getElementById("buyPapaoutaiBg").onclick=()=>buy('pb');
+document.getElementById("buyAngelique").onclick=()=>buy('ang');
+document.getElementById("buyYvo").onclick=()=>buy('yvo');
+
+function spawnMbappe(){
+    let i=document.createElement("img"); 
+    i.src= yvoActive ? YVO_IMG : "https://img.a.transfermarkt.technology/portrait/big/342229-1682683695.jpg?lm=1";
+    i.style.position="absolute"; i.style.width="60px"; i.style.height="80px"; i.style.objectFit="cover"; i.style.borderRadius="10px"; document.body.appendChild(i);
+    let dx = Math.random() > 0.5 ? 1 : -1, dy = Math.random() > 0.5 ? 1 : -1;
+    mbappes.push({el:i, x:Math.random()*(window.innerWidth-100), y:Math.random()*(window.innerHeight-100), dx:dx, dy:dy});
+}
+
+function spawnFallingEiffel() {
+    let e = document.createElement("img"); 
+    e.src = yvoActive ? YVO_IMG : "https://static.vecteezy.com/system/resources/previews/046/542/946/non_2x/eiffel-tower-in-paris-france-close-up-free-png.png";
+    e.className = "falling-eiffel"; e.style.left = Math.random() * (window.innerWidth - 80) + "px"; e.style.top = "-80px"; e.style.animation = "fall 5s linear forwards";
+    e.onclick = (ev) => { let gain = eiffelValue * (isFrenzy ? 1.5 : 1) * 2; score += gain; showFloatText(ev.clientX, ev.clientY, gain); playClick(); e.remove(); };
+    document.body.appendChild(e);
+    setTimeout(() => { if (document.body.contains(e)) e.remove(); }, 5000);
+}
+
+function triggerQuiz(){
+    document.getElementById("quizOverlay").style.display="flex"; 
+    document.getElementById("quizOptions").innerHTML=""; 
+    document.getElementById("hintBox").style.display="none"; 
+    if(yvoActive){
+        document.getElementById("quizQuestion").textContent = "Yvo";
+        document.getElementById("hintBox").textContent = "Yvo";
+        for(let i=0; i<4; i++){
+            let b=document.createElement("button"); b.className="upBtn"; b.style.width="100%"; b.style.margin="5px 0"; b.textContent="Yvo";
+            b.onclick=()=>{ document.getElementById("quizOverlay").style.display="none"; correctAnswers++; updateFrenzyUI(); };
+            document.getElementById("quizOptions").appendChild(b);
+        }
+    } else {
+        let q=questions[Math.floor(Math.random()*questions.length)];
+        document.getElementById("quizQuestion").textContent=q.q;
+        document.getElementById("hintBox").textContent=q.h;
+        let indices = q.a.map((_, i) => i).sort(() => Math.random() - 0.5);
+        indices.forEach((originalIdx)=>{
+            let b=document.createElement("button"); b.className="upBtn"; b.style.width="100%"; b.style.margin="5px 0"; b.textContent=q.a[originalIdx];
+            b.onclick=()=>{ if(originalIdx==q.c){document.getElementById("quizOverlay").style.display="none"; correctAnswers++; updateFrenzyUI();} else {b.style.background="red"; setTimeout(()=>triggerQuiz(),800);} };
+            document.getElementById("quizOptions").appendChild(b);
+        });
+    }
+}
+document.getElementById("hintBtn").onclick=()=>document.getElementById("hintBox").style.display="block";
+
+function updateFrenzyUI(){
+    let p=Math.min(correctAnswers,20); document.getElementById("fMeterFill").style.width=(p/20*100)+"%";
+    document.getElementById("fMeterText").textContent=p+"/20";
+    if(p>=20){document.getElementById("frenzyBtn").disabled=false; document.getElementById("frenzyBtn").classList.add("ready");}
+}
+
+document.getElementById("frenzyBtn").onclick=()=>{
+    isFrenzy=true; correctAnswers=0; updateFrenzyUI(); document.getElementById("frenzyBtn").disabled=true;
+    document.getElementById("frenzyBtn").classList.remove("ready"); document.body.classList.add("frenzy-active");
+    document.getElementById("music").playbackRate=2.0; 
+    let frenzyInterval = setInterval(()=>{
+        let ft = document.createElement("div"); ft.className = "frenzyText"; ft.textContent = yvoActive ? "YVO!" : "FRENZY!";
+        ft.style.top = (Math.random() * 60 + 20) + "vh"; document.body.appendChild(ft);
+        setTimeout(()=>ft.remove(), 1500);
+    }, 500);
+    setTimeout(()=>{ isFrenzy=false; document.body.classList.remove("frenzy-active"); document.getElementById("music").playbackRate=1.0; clearInterval(frenzyInterval); }, 30000);
+};
+
+window.addEventListener("keydown",e=>{ 
+    cheatCombo += e.key;
+    if(cheatCombo.includes("67angelique67")){ document.getElementById("cheatMenu").style.display = "block"; cheatCombo = ""; }
+    if(cheatCombo.length > 20) cheatCombo = cheatCombo.substring(1);
+    if(spacebarActive && e.code === "Space"){ 
+        let b=document.getElementById('baguette').getBoundingClientRect(); 
+        score+=clickValue*(isFrenzy?1.5:1); 
+        showFloatText(b.left+130, b.top+50, clickValue*(isFrenzy?1.5:1)); 
+        playClick(); 
+    } 
+});
+
+function playPapaoutaiVideo() { document.getElementById('videoBg').style.display = "block"; document.body.style.background = "black"; }
+function hardReset() { if(confirm("Zeker weten? Alle baguettes worden opgegeten!")) { localStorage.clear(); location.reload(); } }
+document.getElementById("hardReset").onclick = hardReset;
+
+function save(){ 
+    let state = {score, clickValue, clickPrice, cps, cpsPrice, mbappeCount, mbappePrice, mbappeGain, eiffelPrice, eiffelValue, eiffelCount, croissantPrice, croissantValue, croissantLevel, autoCroissantActive, spacebarActive, fastMbappeActive, angeliqueUpgradeActive, yvoActive, correctAnswers, maxScore, creditsShown, papaBgActive};
+    localStorage.setItem("papa_v10", JSON.stringify(state)); 
+}
+
+function load(){
+    let saved = localStorage.getItem("papa_v10");
+    if(saved){
+        let s = JSON.parse(saved);
+        score = s.score || 0; clickValue = s.clickValue || 1; clickPrice = s.clickPrice || 25;
+        cps = s.cps || 0; cpsPrice = s.cpsPrice || 150; mbappeCount = s.mbappeCount || 0;
+        mbappePrice = s.mbappePrice || 800; mbappeGain = s.mbappeGain || 5;
+        eiffelPrice = s.eiffelPrice || 5000; eiffelValue = s.eiffelValue || 50; eiffelCount = s.eiffelCount || 0;
+        croissantPrice = s.croissantPrice || 10000; croissantValue = s.croissantValue || 100;
+        croissantLevel = s.croissantLevel || 0; autoCroissantActive = !!s.autoCroissantActive;
+        spacebarActive = !!s.spacebarActive; fastMbappeActive = !!s.fastMbappeActive;
+        angeliqueUpgradeActive = !!s.angeliqueUpgradeActive; yvoActive = !!s.yvoActive;
+        correctAnswers = s.correctAnswers || 0; maxScore = s.maxScore || 0;
+        creditsShown = !!s.creditsShown; papaBgActive = !!s.papaBgActive;
+        for(let i=0; i<mbappeCount; i++) spawnMbappe();
+        if(yvoActive) applyYvoVisuals();
+        else if(angeliqueUpgradeActive) document.getElementById('baguette').src = "https://image2url.com/r2/default/images/1774378844117-445d5405-b162-430e-ad1b-eff727ceff28.png";
+        if(papaBgActive) playPapaoutaiVideo();
+        updateFrenzyUI();
+    }
+}
+document.getElementById("saveGame").onclick = () => { save(); alert("Spel opgeslagen!"); };
+setInterval(save, 10000); 
+load();
+requestAnimationFrame(update);
+</script>
+</body>
+</html>
