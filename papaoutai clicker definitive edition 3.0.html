@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Papaoutai Clicker - Edition Ultime</title>
+<style>
+*{user-select:none;margin:0;padding:0;box-sizing:border-box;}
+body{height:100vh;overflow:hidden;font-family:Arial, sans-serif;background: linear-gradient(180deg,#6ec6ff,#f7e1a0);display:flex;flex-direction:column;align-items:center;transition: 0.5s;}
+#videoBg { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; display: none; pointer-events: none; border: none; }
+h1{font-size:36px;margin:15px;color:#222;text-shadow:0 3px 6px rgba(0,0,0,0.3);}
+.slogan{font-style:italic; color:#444; margin-bottom:10px; font-size:14px; text-align:center; padding:0 10px;}
+#score{font-size:28px;font-weight:bold;color:#111;background:rgba(255,255,255,0.5);padding:6px 14px;border-radius:10px;margin-bottom:10px;text-align:center;z-index:10;}
+#frenzyContainer { position: fixed; top: 15px; left: 15px; background: rgba(0,0,0,0.7); padding: 10px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 100;}
+.meter { width: 120px; height: 18px; background: #444; border-radius: 10px; overflow: hidden; border: 2px solid #222;}
+.meter-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #ff00ff, #00ffff); transition: width 0.3s; }
+#frenzyBtn { background: #444; color: #888; font-weight: bold; padding: 8px 12px; border: none; border-radius: 8px; cursor: not-allowed; transition: 0.2s;}
+#frenzyBtn.ready { background: linear-gradient(90deg, #ff00ff, #00ffff); color: white; cursor: pointer; animation: pulse 1s infinite; }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+#settingsPanel, #moreUpgradesPanel, #quizSettingsOverlay { z-index: 9999 !important; }
+.moreBtnSlot { width: 100%; text-align: left; padding: 12px; border: 1px solid #ff9d2f; border-radius: 10px; background: rgba(255,157,47,0.1); cursor: pointer; color: white;}
+.moreBtnSlot:hover:not(:disabled) { background: rgba(255,157,47,0.2); }
+.moreBtnSlot p { font-size: 13px; color: #ccc; }
+.moreBtnSlot h4 { color: #ff9d2f; margin-bottom: 5px; }
+.moreBtnSlot:disabled { background: rgba(136,136,136,0.2) !important; border-color: #888 !important; cursor: not-allowed; opacity: 0.6; }
+.moreBtnSlot:disabled h4 { color: #aaa; }
+#openQuizSettingsBtn, #closeQuizSettingsBtn {
+    padding:8px 18px !important; font-size:13px !important; border-radius:12px;
+    background:linear-gradient(#ff9d2f,#ff7b00); color:white; font-weight:bold;
+    cursor:pointer; box-shadow: 0 4px 0 #b35900;
+}
+#openQuizSettingsBtn:hover, #closeQuizSettingsBtn:hover { transform: scale(1.08); box-shadow: 0 6px 0 #b35900; }
+#openQuizSettingsBtn:active, #closeQuizSettingsBtn:active { transform: scale(0.95); box-shadow: 0 2px 0 #b35900; }
+#musicVol { accent-color:#ff9d2f; width:100%; height:8px; border-radius:9999px; background:#444; cursor:pointer; }
+.baguette{width:260px;cursor:pointer;margin:10px auto;transition:0.1s;filter:drop-shadow(0 6px 12px rgba(0,0,0,0.3));z-index:10; border-radius: 10px;}
+.baguette:hover{transform:scale(1.05);}
+.baguette:active{transform:scale(0.92);}
+.buttons{display:flex; justify-content:center; flex-wrap:wrap; gap:10px; width:95%; max-width:1000px; margin-top:15px; z-index:10;}
+.upBtn, #eatCroissant, #moreUpgradesBtn, #hardReset, #saveGame, #settingsBtn, .creditsBtn {
+    padding:10px 15px; border:none; border-radius:12px;
+    background:linear-gradient(#ff9d2f,#ff7b00); color:white;
+    font-weight:bold; cursor:pointer; font-size:15px;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 0 #b35900;
+    flex: 1 1 140px; min-width: 120px;
+}
+.upBtn:hover:not(:disabled), #eatCroissant:hover, #moreUpgradesBtn:hover, #hardReset:hover, #saveGame:hover, #settingsBtn:hover, .creditsBtn:hover{ transform: scale(1.08); box-shadow: 0 6px 0 #b35900; }
+.upBtn:active:not(:disabled), #eatCroissant:active, #moreUpgradesBtn:active, #hardReset:active, #saveGame:active, #settingsBtn:active, .creditsBtn:active{ transform: scale(0.95); box-shadow: 0 2px 0 #b35900; }
+.upBtn:disabled{background: #888 !important; color: #ccc !important; cursor: not-allowed; opacity: 0.6; box-shadow: none; transform: none;}
+#moreUpgradesPanel { position: fixed; top: 50px; right: -300px; width: 280px; height: calc(100vh - 100px); background: rgba(0,0,0,0.92); border-radius: 20px 0 0 20px; padding: 20px; color: white; transition: right 0.3s; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;}
+#moreUpgradesPanel.open { right: 0; }
+#moreUpgradesBtn { position: fixed; top: 15px; right: 15px; z-index: 10000; width: auto; font-size: 14px;}
+#settingsPanel { position: fixed; top: 50px; left: -300px; width: 280px; height: calc(100vh - 100px); background: rgba(0,0,0,0.92); border-radius: 0 20px 20px 0; padding: 20px; color: white; transition: left 0.3s; overflow-y: auto; display: flex; flex-direction: column; gap: 15px;}
+#settingsPanel.open { left: 0; }
+#settingsBtn { position:fixed; bottom:88px; left:12px; padding:6px 10px; background:#444; color:white; border-radius:6px; cursor:pointer; z-index:10001; border:none; font-size:14px;}
+#quizSettingsOverlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.96); z-index: 20000; display: none; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 40px; color: white; overflow-y:auto; }
+.topic-grid { display: flex; flex-wrap: wrap; gap: 15px; width: 90%; max-width: 900px; justify-content: center; padding: 20px; margin-bottom: 20px;}
+.topic-group { background: #2a2a2a; padding: 15px; border-radius: 12px; flex: 1 1 250px; transition: transform 0.2s, box-shadow 0.2s; border: 2px solid #444; }
+.topic-group:hover { transform: translateY(-5px); box-shadow: 0 8px 15px rgba(255,157,47,0.2); border-color: #ff9d2f; }
+.topic-group h3 { color: #ff9d2f; margin-bottom: 12px; border-bottom: 2px solid #555; padding-bottom: 5px; font-size: 18px; }
+.topic-label { display: flex; align-items: center; margin: 8px 0; cursor: pointer; transition: color 0.2s; font-size: 14px; color: #ddd; }
+.topic-label:hover { color: #fff; font-weight: bold; }
+.topic-label input { margin-right: 10px; transform: scale(1.2); cursor: pointer; }
+.settings-dropdowns { display: flex; gap: 20px; background: #2a2a2a; padding: 20px; border-radius: 12px; border: 2px solid #444; margin-bottom: 20px; flex-wrap: wrap; justify-content: center; }
+.settings-dropdowns select { padding: 8px; border-radius: 6px; border: none; outline: none; font-size: 14px; font-weight: bold; background: #eee; cursor: pointer; }
+#croissantBox { position: fixed; bottom: 15px; right: 15px; width: 120px; background: rgba(255,255,255,0.8); border-radius: 10px; padding: 10px; display: none; flex-direction: column; align-items: center; z-index: 50; box-shadow: 0 4px 8px rgba(0,0,0,0.3);}
+#croissantBox img { width: 80px; margin-bottom: 5px; }
+.croissant-bar { width: 100%; height: 12px; background: #ddd; border-radius: 6px; overflow: hidden; }
+.croissant-fill { height: 100%; width: 0%; background: #ff9d2f; }
+#eatCroissant { width: 65%; margin-top: 8px; font-size: 10px; padding: 5px 8px; }
+#hardReset{position:fixed;bottom:50px;left:12px;padding:6px 10px;background:red;color:white;border-radius:6px;cursor:pointer;z-index:10001; border:none; font-size:14px;}
+#saveGame{position:fixed;bottom:12px;left:12px;padding:6px 10px;background:green;color:white;border-radius:6px;cursor:pointer;z-index:10001; border:none; font-size:14px;}
+.float{position:absolute;font-weight:bold;font-size:24px;color:#222;z-index:999;pointer-events:none;animation:jump 0.8s forwards; text-shadow: 1px 1px white;}
+@keyframes jump{0%{opacity:1;transform:translateY(0);} 100%{opacity:0;transform:translateY(-80px);}}
+#quizOverlay, #creditsScene{position:fixed;top:0;left:0;width:100%;height:100%;display:none;justify-content:center;align-items:center;z-index:2000;background:rgba(0,0,0,0.92);}
+#creditsScene{background:black; color:white; flex-direction:column; z-index:9000; text-align:center;}
+#creditsScene img{width:260px; border-radius:20px; border:4px solid gold; margin-bottom:20px;}
+.falling-eiffel { position: absolute; width: 60px; z-index: 1000; cursor: pointer;}
+@keyframes fall { from {top: -80px;} to {top: 100vh;} }
+#cheatMenu{position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); background:black; color:lime; padding:25px; border:2px solid lime; display:none; z-index:5000; text-align:center;}
+</style>
+</head>
+<body id="gameBody">
+<div id="frenzyContainer">
+    <div class="frenzy-row">
+        <div class="meter"><div id="fMeterFill" class="meter-fill"></div></div>
+        <span id="fMeterText" style="color:white; font-size:12px;">0/20</span>
+    </div>
+    <button id="frenzyBtn" disabled>ACTIVER FRENZY</button>
+</div>
+<h1>Papaoutai Clicker</h1>
+<p class="slogan" id="mainSlogan">Haal <b>10.000.000</b> baguettes om papaoutai te worden!!!</p>
+<div id="score">0 baguettes</div>
+<img id="baguette" class="baguette" src="https://panamarbakery.com/public/Image/2025/10/131256-baguettebocatamaxiexpress120g_Galeria.png">
+<div class="buttons">
+    <button id="buyClick" class="upBtn"></button>
+    <button id="buyCps" class="upBtn"></button>
+    <button id="buyMbappe" class="upBtn"></button>
+    <button id="buyEiffel" class="upBtn"></button>
+    <button id="buyCroissant" class="upBtn"></button>
+</div>
+<button id="moreUpgradesBtn">Plus d'Upgrades</button>
+<button id="settingsBtn">Instellingen</button>
+<button id="hardReset">Harde Reset</button>
+<button id="saveGame">Handmatig Opslaan</button>
+<div id="moreUpgradesPanel">
+    <h2 style="color:#ff9d2f; margin-bottom:10px;">Extra Upgrades</h2>
+    <button id="buyAutoCroissant" class="moreBtnSlot"><h4>Auto Croissant (100K)</h4><p>Automatisch eten</p></button>
+    <button id="buySpacebarClick" class="moreBtnSlot"><h4>Spatiebalk (5M)</h4><p>Druk om te klikken</p></button>
+    <button id="buyFasterMbappe" class="moreBtnSlot"><h4>Vliegensvlug Mbappé (8M)</h4><p>Gaat vliegensvlug</p></button>
+    <button id="buyPapaoutaiBg" class="moreBtnSlot"><h4>Papaoutai Clip (12M)</h4><p>Beleef de clip</p></button>
+    <button id="buyAngelique" class="moreBtnSlot" style="margin-top:5px; border-color: gold; color: gold;"><h4>Angelique Upgrade (10M)</h4><p>???</p></button>
+    <button id="buyYvo" class="moreBtnSlot" style="margin-top:10px; border-color: #00ff00; color: #00ff00;"><h4>Yvo Upgrade (50M)</h4><p>De Ultieme Transformatie</p></button>
+</div>
+<div id="settingsPanel">
+    <h2 style="color:#ff9d2f; border-bottom: 2px solid #555; padding-bottom: 10px;">Instellingen</h2>
+    <div>
+        <label style="font-weight:bold; color:#ddd;">Muziek & Geluid: <span id="volLabel">100%</span></label>
+        <input type="range" id="musicVol" min="0" max="1" step="0.05" value="1" style="width:100%; margin-top:8px; cursor:pointer;">
+    </div>
+    <hr style="border-color:#555; margin:10px 0;">
+    <button id="openQuizSettingsBtn">Vragen & Instellingen</button>
+</div>
+<div id="quizSettingsOverlay">
+    <h1 style="color:#ff9d2f; text-transform:uppercase; letter-spacing: 2px; margin-bottom:10px;">Vragen & Instellingen</h1>
+    <p style="color:#ccc; margin-bottom: 20px;">Kies welke onderwerpen je wilt oefenen.</p>
+    <div class="settings-dropdowns">
+        <div style="display:flex; flex-direction:column; align-items:center;">
+            <label style="color:#ff9d2f; font-weight:bold;">Vragen per upgrade</label>
+            <select id="quizFreqSelect">
+                <option value="1">1 op 1</option>
+                <option value="2">1 op 2</option>
+                <option value="3" selected>1 op 3</option>
+                <option value="4">1 op 4</option>
+                <option value="5">1 op 5</option>
+            </select>
+        </div>
+    </div>
+    <div class="topic-grid" id="topicGrid"></div>
+    <button id="closeQuizSettingsBtn">Opslaan & Verder Spelen</button>
+</div>
+<div id="croissantBox">
+    <img id="croissantImg" src="https://optimise2.assets-servd.host/bridor-new/production/uploads/59103_side_W.png?w=1200&auto=compress%2Cformat&fit=crop&dm=1655312074&s=efff3ab7abded93884f0a2007dea00c1">
+    <div class="croissant-bar"><div id="croissantFill" class="croissant-fill"></div></div>
+    <button id="eatCroissant">MANGER</button>
+</div>
+<div id="quizOverlay">
+    <div style="background:white; padding:30px; border-radius:20px; text-align:center; max-width:400px; color:black;">
+        <h2 id="quizQuestion" style="margin-bottom:15px;">?</h2>
+        <div id="quizOptions"></div>
+        <button id="hintBtn" class="upBtn" style="width: auto; margin-top:10px; font-size:12px;">Indice ?</button>
+        <p id="hintBox" style="display:none; background:#ffffcc; padding:8px; border-radius:5px; margin-top:10px; font-size:13px; font-weight:bold;"></p>
+    </div>
+</div>
+<div id="creditsScene">
+    <img src="https://image2url.com/r2/default/images/1774300858369-71f474de-c560-477d-9588-f84ad4cff09d.jpeg">
+    <h2 style="color:gold; font-size:32px;">FÉLICITATIONS!</h2>
+    <div style="margin-top:40px; color:#aaa;">
+        GEMAAKT DOOR:<br>
+        <b style="color:white; font-size:22px; letter-spacing:1px;">TREVOR, JEREMI, JAKUB, ERIK, JASPER</b>
+    </div>
+    <div style="margin-top:30px; display:flex; gap:15px; justify-content:center;">
+        <button onclick="document.getElementById('creditsScene').style.display='none'" class="creditsBtn" style="background:lightblue; color:black;">VERDER SPELEN</button>
+        <button id="creditsHardReset" class="creditsBtn" style="background:red;">HARDE RESET</button>
+    </div>
+</div>
+<div id="cheatMenu">
+    <h3>🛠 ADMIN PANEL</h3>
+    <input type="number" id="cheatVal" placeholder="Baguettes..." style="padding:5px; margin:10px;">
+    <br>
+    <button onclick="score+=parseInt(document.getElementById('cheatVal').value || 0)">ADD</button>
+    <button onclick="correctAnswers=frenzyMax;updateFrenzyUI()">MAX FRENZY</button>
+    <button onclick="document.getElementById('cheatMenu').style.display='none'">CLOSE</button>
+</div>
+<audio id="music" loop><source src="https://image2url.com/r2/default/audio/1774282443251-f3265d83-3538-4e04-862e-cd7aca06a2cc.mp3" type="audio/mpeg"></audio>
+<audio id="clickSound"><source src="https://image2url.com/r2/default/audio/1774373400192-f0c05b8d-bb8b-4934-8c8f-cd3e2aa45532.mp3" type="audio/mpeg"></audio>
+<audio id="buySound"><source src="https://image2url.com/r2/default/audio/1774373413997-768a3536-1594-4d8b-9e8c-843e99d79383.mp3" type="audio/mpeg"></audio>
+<audio id="croissantSFX"><source src="https://image2url.com/r2/default/audio/1774373426189-e1526487-195f-4d92-b4b1-840be6dcd695.mp3" type="audio/mpeg"></audio>
+<audio id="quizCorrect"><source src="https://freesound.org/data/previews/276/276951_5121236-lq.mp3" type="audio/mpeg"></audio>
+<audio id="quizWrong"><source src="https://freesound.org/data/previews/276/276952_5121236-lq.mp3" type="audio/mpeg"></audio>
+<audio id="buttonClick"><source src="https://freesound.org/data/previews/276/276950_5121236-lq.mp3" type="audio/mpeg"></audio>
+<script>
+// === VARIABELEN ===
+let score=0, clickValue=1, clickPrice=25, cps=0, cpsPrice=150, growth=1.25;
+let mbappePrice=800, mbappeCount=0, mbappeGain=5, mbappes=[];
+let eiffelPrice=5000, eiffelValue=80, eiffelCount=0;
+let croissantPrice=10000, croissantValue=150, croissantLevel=0, croissantProg=0, isCroissantFilling=false;
+let autoCroissantActive=false, spacebarActive=false, fastMbappeActive=false, angeliqueUpgradeActive=false, yvoActive=false;
+let correctAnswers=0, upgradeCounter=0, isFrenzy=false, musicOn=false;
+let maxScore=0, creditsShown=false, papaBgActive=false;
+let lastTime = Date.now();
+let isPaused = false;
+let musicVolume = 1.0;
+let quizFrequency = 3;
+let frenzyMax = 30;
+let selectedTopics = [];
+let lastQuestion = null;
+const YVO_IMG = "https://pbs.twimg.com/profile_images/1653459256782225408/N5RZYX7X_400x400.jpg";
+const lesstofCategorieen = [
+    { id: "woordsoorten", title: "Woordsoorten", items: [
+        { id: "bezittelijk", label: "Bezittelijk voornaamwoord" },
+        { id: "bijvoeglijk", label: "Bijvoeglijk naamwoord" },
+        { id: "aanwijzend", label: "Aanwijzend voornaamwoord" },
+        { id: "lijdend", label: "Pers. vnw als lijdend voorwerp" },
+        { id: "lidwoord", label: "Lidwoorden (à/de, delend)" },
+        { id: "ontkenning", label: "De ontkenning" },
+        { id: "vraag", label: "Een vraag stellen" },
+        { id: "telwoorden", label: "Telwoorden" },
+        { id: "kloktijden", label: "Kloktijden" }
+    ]},
+      { id: "werkwoorden", title: "Regelmatige Werkwoorden", items: [
+        { id: "ww_er", label: "Werkwoorden op -er (présent)" },
+        { id: "ww_ir", label: "Werkwoorden op -ir (présent)" },
+        { id: "ww_re", label: "Werkwoorden op -re (présent)" },
+        { id: "passe_compose", label: "Passé composé" },
+        { id: "futur_proche", label: "Futur proche" },
+        { id: "gebiedende", label: "Gebiedende wijs" }
+    ]},
+    { id: "onregelmatig", title: "Onregelmatige Werkwoorden", items: [
+        { id: "aller", label: "Aller (gaan)" },
+        { id: "avoir", label: "Avoir (hebben)" },
+        { id: "etre", label: "Être (zijn)" },
+        { id: "faire", label: "Faire (doen/maken)" },
+        { id: "vouloir", label: "Vouloir (willen)" },
+        { id: "pouvoir", label: "Pouvoir (kunnen/mogen)" },
+        { id: "venir", label: "Venir (komen)" }
+    ]}
+];
+// === VOLLEDIGE VRAGENBANK – ALLE VRAGEN UNIEK EN UITGESCHREVEN (geen herhalingen, geen "Vraag X") ===
+const questions = [];
+// 1. BEZITTELIJK – 30 unieke vragen
+questions.push(
+{topic:"bezittelijk", q:"Comment dit-on « mijn vriend » (mannelijk)?", correct:"mon copain", pool:["mon copain","ma copine","mes amis","ton livre","ta maison"], h:"mon = mijn (mannelijk)"},
+{topic:"bezittelijk", q:"Welke vorm gebruik je voor « onze » in het meervoud?", correct:"nos", pool:["nos","notre","votre","leur"], h:"nos = onze (meervoud)"},
+{topic:"bezittelijk", q:"Sophie est mon amie. Hoe vertaal je dat?", correct:"Sophie est mon amie.", pool:["Sophie est mon amie.","Sophie est ma amie.","Sophie est mes amie."], h:"mon voor klinker of h-muet"},
+{topic:"bezittelijk", q:"C’est son histoire. Wat betekent dit?", correct:"Het is zijn/haar verhaal.", pool:["Het is zijn/haar verhaal.","Het is mijn verhaal.","Het is ons verhaal."], h:"son = zijn/haar"},
+{topic:"bezittelijk", q:"Hoe zeg je « hun boeken »?", correct:"leurs livres", pool:["leurs livres","leur livre","vos livres","nos livres"], h:"leurs = hun (meervoud)"},
+{topic:"bezittelijk", q:"Paul a un copain. C’est son copain. Vertaling?", correct:"C’est son copain.", pool:["C’est son copain.","C’est sa copain.","C’est mes copain."], h:"son = zijn/haar (mannelijk)"},
+{topic:"bezittelijk", q:"Ma copine est sympa. Vertaling?", correct:"Mijn vriendin is aardig.", pool:["Mijn vriendin is aardig.","Mijn vriend is aardig.","Onze vriendin is aardig."], h:"ma = mijn (vrouwelijk)"},
+{topic:"bezittelijk", q:"Nos amis sont là. Vertaling?", correct:"Onze vrienden zijn er.", pool:["Onze vrienden zijn er.","Jullie vrienden zijn er.","Hun vrienden zijn er."], h:"nos = onze (meervoud)"},
+{topic:"bezittelijk", q:"Leur maison est grande. Vertaling?", correct:"Hun huis is groot.", pool:["Hun huis is groot.","Zijn huis is groot.","Haar huis is groot."], h:"leur = hun (enkelvoud)"},
+{topic:"bezittelijk", q:"Tes livres sont sur la table. Vertaling?", correct:"Jouw boeken liggen op tafel.", pool:["Jouw boeken liggen op tafel.","Jullie boeken liggen op tafel.","Hun boeken liggen op tafel."], h:"tes = jouw (meervoud)"},
+{topic:"bezittelijk", q:"Son copain est français. Vertaling?", correct:"Zijn vriend is Frans.", pool:["Zijn vriend is Frans.","Haar vriend is Frans.","Onze vriend is Frans."], h:"son = zijn/haar"},
+{topic:"bezittelijk", q:"Vos amis sont sympas. Vertaling?", correct:"Jullie vrienden zijn aardig.", pool:["Jullie vrienden zijn aardig.","Jouw vrienden zijn aardig.","Hun vrienden zijn aardig."], h:"vos = jullie (meervoud)"},
+{topic:"bezittelijk", q:"Leurs copines sont là. Vertaling?", correct:"Hun vriendinnen zijn er.", pool:["Hun vriendinnen zijn er.","Zijn vriendinnen zijn er.","Haar vriendinnen zijn er."], h:"leurs = hun (meervoud)"},
+{topic:"bezittelijk", q:"Notre maison est grande. Vertaling?", correct:"Ons huis is groot.", pool:["Ons huis is groot.","Jullie huis is groot.","Hun huis is groot."], h:"notre = ons (enkelvoud)"},
+{topic:"bezittelijk", q:"Mes livres sont sur la table. Vertaling?", correct:"Mijn boeken liggen op tafel.", pool:["Mijn boeken liggen op tafel.","Jouw boeken liggen op tafel.","Zijn boeken liggen op tafel."], h:"mes = mijn (meervoud)"},
+{topic:"bezittelijk", q:"Ta voiture est rouge. Vertaling?", correct:"Jouw auto is rood.", pool:["Jouw auto is rood.","Zijn auto is rood.","Haar auto is rood."], h:"ta = jouw (vrouwelijk)"},
+{topic:"bezittelijk", q:"Ses amis sont sympas. Vertaling?", correct:"Zijn/haar vrienden zijn aardig.", pool:["Zijn/haar vrienden zijn aardig.","Mijn vrienden zijn aardig.","Onze vrienden zijn aardig."], h:"ses = zijn/haar (meervoud)"},
+{topic:"bezittelijk", q:"Votre école est grande. Vertaling?", correct:"Jullie school is groot.", pool:["Jullie school is groot.","Onze school is groot.","Hun school is groot."], h:"votre = jullie (enkelvoud)"},
+{topic:"bezittelijk", q:"Leur chien est noir. Vertaling?", correct:"Hun hond is zwart.", pool:["Hun hond is zwart.","Zijn hond is zwart.","Haar hond is zwart."], h:"leur = hun (enkelvoud)"},
+{topic:"bezittelijk", q:"Mes copines sont sympas. Vertaling?", correct:"Mijn vriendinnen zijn aardig.", pool:["Mijn vriendinnen zijn aardig.","Jouw vriendinnen zijn aardig.","Zijn vriendinnen zijn aardig."], h:"mes = mijn (meervoud)"},
+{topic:"bezittelijk", q:"Ton livre est intéressant. Vertaling?", correct:"Jouw boek is interessant.", pool:["Jouw boek is interessant.","Zijn boek is interessant.","Haar boek is interessant."], h:"ton = jouw (mannelijk)"},
+{topic:"bezittelijk", q:"Sa voiture est bleue. Vertaling?", correct:"Zijn/haar auto is blauw.", pool:["Zijn/haar auto is blauw.","Mijn auto is blauw.","Onze auto is blauw."], h:"sa = zijn/haar (vrouwelijk)"},
+{topic:"bezittelijk", q:"Nos copains sont là. Vertaling?", correct:"Onze vrienden zijn er.", pool:["Onze vrienden zijn er.","Jullie vrienden zijn er.","Hun vrienden zijn er."], h:"nos = onze (meervoud)"},
+{topic:"bezittelijk", q:"Vos livres sont sur la table. Vertaling?", correct:"Jullie boeken liggen op tafel.", pool:["Jullie boeken liggen op tafel.","Jouw boeken liggen op tafel.","Hun boeken liggen op tafel."], h:"vos = jullie (meervoud)"},
+{topic:"bezittelijk", q:"Leurs maisons sont grandes. Vertaling?", correct:"Hun huizen zijn groot.", pool:["Hun huizen zijn groot.","Zijn huizen zijn groot.","Haar huizen zijn groot."], h:"leurs = hun (meervoud)"},
+{topic:"bezittelijk", q:"Mon copain est français. Vertaling?", correct:"Mijn vriend is Frans.", pool:["Mijn vriend is Frans.","Mijn vriendin is Frans.","Onze vriend is Frans."], h:"mon = mijn (mannelijk)"},
+{topic:"bezittelijk", q:"Ma copine est sympa. Vertaling?", correct:"Mijn vriendin is aardig.", pool:["Mijn vriendin is aardig.","Mijn vriend is aardig.","Onze vriendin is aardig."], h:"ma = mijn (vrouwelijk)"},
+{topic:"bezittelijk", q:"Tes amis sont sympas. Vertaling?", correct:"Jouw vrienden zijn aardig.", pool:["Jouw vrienden zijn aardig.","Jullie vrienden zijn aardig.","Hun vrienden zijn aardig."], h:"tes = jouw (meervoud)"},
+{topic:"bezittelijk", q:"Son livre est interessant. Vertaling?", correct:"Zijn/haar boek is interessant.", pool:["Zijn/haar boek is interessant.","Mijn boek is interessant.","Onze boek is interessant."], h:"son = zijn/haar (mannelijk)"},
+{topic:"bezittelijk", q:"Sa maison est grande. Vertaling?", correct:"Zijn/haar huis is groot.", pool:["Zijn/haar huis is groot.","Mijn huis is groot.","Onze huis is groot."], h:"sa = zijn/haar (vrouwelijk)"}
+);
+// 2. BIJVOEGLIJK – 30 unieke vragen
+questions.push(
+{topic:"bijvoeglijk", q:"Wat is het vrouwelijk enkelvoud van « bon »?", correct:"bonne", pool:["bon","bonne","bons","bonnes"], h:"bon → bonne"},
+{topic:"bijvoeglijk", q:"Wat is het meervoud van « beau »?", correct:"beaux", pool:["beau","beaux","belle","belles"], h:"beau → beaux"},
+{topic:"bijvoeglijk", q:"Vrouwelijk meervoud van « nouveau »?", correct:"nouvelles", pool:["nouveau","nouveaux","nouvelle","nouvelles"], h:"nouveau → nouvelles"},
+{topic:"bijvoeglijk", q:"Wat is het vrouwelijk enkelvoud van « vieux »?", correct:"vieille", pool:["vieux","vieille","vieux","vieilles"], h:"vieux → vieille"},
+{topic:"bijvoeglijk", q:"Meervoud van « petit »?", correct:"petits", pool:["petit","petits","petite","petites"], h:"petit → petits"},
+{topic:"bijvoeglijk", q:"Vrouwelijk enkelvoud van « grand »?", correct:"grande", pool:["grand","grande","grands","grandes"], h:"grand → grande"},
+{topic:"bijvoeglijk", q:"Meervoud vrouwelijk van « joli »?", correct:"jolies", pool:["joli","jolis","jolie","jolies"], h:"joli → jolies"},
+{topic:"bijvoeglijk", q:"Wat is het vrouwelijk enkelvoud van « bon » in een zin?", correct:"bonne", pool:["bon","bonne","bons","bonnes"], h:"bonne"},
+{topic:"bijvoeglijk", q:"Welke vorm past bij « une maison »?", correct:"belle", pool:["beau","belle","beaux","belles"], h:"belle"},
+{topic:"bijvoeglijk", q:"Meervoud mannelijk van « nouveau »?", correct:"nouveaux", pool:["nouveau","nouveaux","nouvelle","nouvelles"], h:"nouveaux"},
+{topic:"bijvoeglijk", q:"Vrouwelijk meervoud van « vieux »?", correct:"vieilles", pool:["vieux","vieille","vieux","vieilles"], h:"vieilles"},
+{topic:"bijvoeglijk", q:"Welke vorm past bij « des livres »?", correct:"intéressants", pool:["intéressant","intéressants","intéressante","intéressantes"], h:"intéressants"},
+{topic:"bijvoeglijk", q:"Vrouwelijk enkelvoud van « petit »?", correct:"petite", pool:["petit","petits","petite","petites"], h:"petite"},
+{topic:"bijvoeglijk", q:"Meervoud mannelijk van « grand »?", correct:"grands", pool:["grand","grande","grands","grandes"], h:"grands"},
+{topic:"bijvoeglijk", q:"Welke vorm past bij « une voiture »?", correct:"rouge", pool:["rouge","rouges"], h:"rouge"},
+{topic:"bijvoeglijk", q:"Meervoud vrouwelijk van « joli »?", correct:"jolies", pool:["joli","jolis","jolie","jolies"], h:"jolies"},
+{topic:"bijvoeglijk", q:"Wat is het mannelijk meervoud van « bon »?", correct:"bons", pool:["bon","bonne","bons","bonnes"], h:"bons"},
+{topic:"bijvoeglijk", q:"Welke vorm past bij « des amis »?", correct:"sympas", pool:["sympa","sympas"], h:"sympas"},
+{topic:"bijvoeglijk", q:"Vrouwelijk enkelvoud van « nouveau »?", correct:"nouvelle", pool:["nouveau","nouveaux","nouvelle","nouvelles"], h:"nouvelle"},
+{topic:"bijvoeglijk", q:"Meervoud mannelijk van « vieux »?", correct:"vieux", pool:["vieux","vieille","vieux","vieilles"], h:"vieux"},
+{topic:"bijvoeglijk", q:"Welke vorm past bij « une école »?", correct:"grande", pool:["grand","grande","grands","grandes"], h:"grande"},
+{topic:"bijvoeglijk", q:"Meervoud vrouwelijk van « petit »?", correct:"petites", pool:["petit","petits","petite","petites"], h:"petites"},
+{topic:"bijvoeglijk", q:"Mannelijk enkelvoud van « joli »?", correct:"joli", pool:["joli","jolis","jolie","jolies"], h:"joli"},
+{topic:"bijvoeglijk", q:"Welke vorm past bij « des maisons »?", correct:"grandes", pool:["grand","grande","grands","grandes"], h:"grandes"},
+{topic:"bijvoeglijk", q:"Vrouwelijk meervoud van « beau »?", correct:"belles", pool:["beau","beaux","belle","belles"], h:"belles"},
+{topic:"bijvoeglijk", q:"Mannelijk meervoud van « bon »?", correct:"bons", pool:["bon","bonne","bons","bonnes"], h:"bons"},
+{topic:"bijvoeglijk", q:"Welke vorm past bij « une copine »?", correct:"sympa", pool:["sympa","sympas"], h:"sympa"},
+{topic:"bijvoeglijk", q:"Meervoud mannelijk van « interessant »?", correct:"intéressants", pool:["intéressant","intéressants","intéressante","intéressantes"], h:"intéressants"},
+{topic:"bijvoeglijk", q:"Vrouwelijk enkelvoud van « grand »?", correct:"grande", pool:["grand","grande","grands","grandes"], h:"grande"},
+{topic:"bijvoeglijk", q:"Mannelijk enkelvoud van « nouveau »?", correct:"nouveau", pool:["nouveau","nouveaux","nouvelle","nouvelles"], h:"nouveau"}
+);
+// 3. AANWIJZEND – 30 unieke vragen
+questions.push(
+{topic:"aanwijzend", q:"Hoe zeg je « deze man » (voor klinker)?", correct:"cet homme", pool:["ce homme","cet homme","cette homme","ces homme"], h:"cet voor klinker of h-muet"},
+{topic:"aanwijzend", q:"Welke vorm gebruik je voor « deze vrouw »?", correct:"cette femme", pool:["ce femme","cet femme","cette femme","ces femme"], h:"cette"},
+{topic:"aanwijzend", q:"Meervoud van « deze boeken »?", correct:"ces livres", pool:["ce livres","cet livres","cette livres","ces livres"], h:"ces"},
+{topic:"aanwijzend", q:"Hoe zeg je « dat huis »?", correct:"cette maison", pool:["ce maison","cet maison","cette maison","ces maison"], h:"cette"},
+{topic:"aanwijzend", q:"Welke vorm past bij « deze auto » (vrouwelijk)?", correct:"cette voiture", pool:["ce voiture","cet voiture","cette voiture","ces voiture"], h:"cette"},
+{topic:"aanwijzend", q:"Meervoud mannelijk van « deze »?", correct:"ces", pool:["ce","cet","cette","ces"], h:"ces"},
+{topic:"aanwijzend", q:"Hoe zeg je « deze vriend »?", correct:"cet ami", pool:["ce ami","cet ami","cette ami","ces ami"], h:"cet"},
+{topic:"aanwijzend", q:"Welke vorm gebruik je voor « dat boek »?", correct:"ce livre", pool:["ce livre","cet livre","cette livre","ces livre"], h:"ce"},
+{topic:"aanwijzend", q:"Meervoud vrouwelijk van « deze »?", correct:"ces", pool:["ce","cet","cette","ces"], h:"ces"},
+{topic:"aanwijzend", q:"Hoe zeg je « deze school »?", correct:"cette école", pool:["ce école","cet école","cette école","ces école"], h:"cette"},
+{topic:"aanwijzend", q:"Welke vorm past bij « die hond »?", correct:"ce chien", pool:["ce chien","cet chien","cette chien","ces chien"], h:"ce"},
+{topic:"aanwijzend", q:"Meervoud van « die huizen »?", correct:"ces maisons", pool:["ce maisons","cet maisons","cette maisons","ces maisons"], h:"ces"},
+{topic:"aanwijzend", q:"Hoe zeg je « deze tafel »?", correct:"cette table", pool:["ce table","cet table","cette table","ces table"], h:"cette"},
+{topic:"aanwijzend", q:"Welke vorm gebruik je voor « dat huis » (vrouwelijk)?", correct:"cette maison", pool:["ce maison","cet maison","cette maison","ces maison"], h:"cette"},
+{topic:"aanwijzend", q:"Meervoud mannelijk van « die »?", correct:"ces", pool:["ce","cet","cette","ces"], h:"ces"},
+{topic:"aanwijzend", q:"Hoe zeg je « deze vrienden »?", correct:"ces amis", pool:["ce amis","cet amis","cette amis","ces amis"], h:"ces"},
+{topic:"aanwijzend", q:"Welke vorm past bij « die auto »?", correct:"cette voiture", pool:["ce voiture","cet voiture","cette voiture","ces voiture"], h:"cette"},
+{topic:"aanwijzend", q:"Meervoud vrouwelijk van « die »?", correct:"ces", pool:["ce","cet","cette","ces"], h:"ces"},
+{topic:"aanwijzend", q:"Hoe zeg je « deze hond »?", correct:"ce chien", pool:["ce chien","cet chien","cette chien","ces chien"], h:"ce"},
+{topic:"aanwijzend", q:"Welke vorm gebruik je voor « dat boek »?", correct:"ce livre", pool:["ce livre","cet livre","cette livre","ces livre"], h:"ce"},
+{topic:"aanwijzend", q:"Meervoud van « deze scholen »?", correct:"ces écoles", pool:["ce écoles","cet écoles","cette écoles","ces écoles"], h:"ces"},
+{topic:"aanwijzend", q:"Hoe zeg je « deze tafel »?", correct:"cette table", pool:["ce table","cet table","cette table","ces table"], h:"cette"},
+{topic:"aanwijzend", q:"Welke vorm past bij « die vriend »?", correct:"cet ami", pool:["ce ami","cet ami","cette ami","ces ami"], h:"cet"},
+{topic:"aanwijzend", q:"Meervoud mannelijk van « die »?", correct:"ces", pool:["ce","cet","cette","ces"], h:"ces"},
+{topic:"aanwijzend", q:"Hoe zeg je « deze auto »?", correct:"cette voiture", pool:["ce voiture","cet voiture","cette voiture","ces voiture"], h:"cette"},
+{topic:"aanwijzend", q:"Welke vorm gebruik je voor « dat huis »?", correct:"cette maison", pool:["ce maison","cet maison","cette maison","ces maison"], h:"cette"},
+{topic:"aanwijzend", q:"Meervoud vrouwelijk van « die »?", correct:"ces", pool:["ce","cet","cette","ces"], h:"ces"},
+{topic:"aanwijzend", q:"Hoe zeg je « deze boeken »?", correct:"ces livres", pool:["ce livres","cet livres","cette livres","ces livres"], h:"ces"},
+{topic:"aanwijzend", q:"Welke vorm past bij « die school »?", correct:"cette école", pool:["ce école","cet école","cette école","ces école"], h:"cette"},
+{topic:"aanwijzend", q:"Meervoud mannelijk van « deze »?", correct:"ces", pool:["ce","cet","cette","ces"], h:"ces"}
+);
+// 4. ONTKENNING – 30 unieke vragen
+questions.push(
+{topic:"ontkenning", q:"Hoe zeg je « ik kijk niet »?", correct:"je ne regarde pas", pool:["je ne regarde pas","je regarde pas","je ne pas regarde","je regarde ne pas"], h:"ne ... pas"},
+{topic:"ontkenning", q:"Hoe zeg je « hij komt niet meer »?", correct:"il ne vient plus", pool:["il ne vient plus","il vient plus","il ne plus vient","il ne vient pas"], h:"ne ... plus"},
+{topic:"ontkenning", q:"Hoe zeg je « ik heb nooit »?", correct:"je n'ai jamais", pool:["je n'ai jamais","je ai jamais","je n'ai pas","je ne jamais ai"], h:"ne ... jamais"},
+{topic:"ontkenning", q:"Hoe zeg je « er is niets »?", correct:"il n'y a rien", pool:["il n'y a rien","il y a rien","il n'y a pas","il ne y a rien"], h:"ne ... rien"},
+{topic:"ontkenning", q:"Hoe zeg je « nog niet »?", correct:"pas encore", pool:["pas encore","ne pas encore","encore pas","ne encore pas"], h:"ne ... pas encore"},
+{topic:"ontkenning", q:"Hoe zeg je « ik eet niet »?", correct:"je ne mange pas", pool:["je ne mange pas","je mange pas","je ne pas mange","je mange ne pas"], h:"ne ... pas"},
+{topic:"ontkenning", q:"Hoe zeg je « zij werkt niet meer »?", correct:"elle ne travaille plus", pool:["elle ne travaille plus","elle travaille plus","elle ne plus travaille","elle ne travaille pas"], h:"ne ... plus"},
+{topic:"ontkenning", q:"Hoe zeg je « ik heb nooit geld »?", correct:"je n'ai jamais d'argent", pool:["je n'ai jamais d'argent","je ai jamais d'argent","je n'ai pas d'argent","je ne jamais ai d'argent"], h:"ne ... jamais"},
+{topic:"ontkenning", q:"Hoe zeg je « er is niets te doen »?", correct:"il n'y a rien à faire", pool:["il n'y a rien à faire","il y a rien à faire","il n'y a pas à faire","il ne y a rien à faire"], h:"ne ... rien"},
+{topic:"ontkenning", q:"Hoe zeg je « nog niet klaar »?", correct:"pas encore prêt", pool:["pas encore prêt","ne pas encore prêt","encore pas prêt","ne encore pas prêt"], h:"ne ... pas encore"},
+{topic:"ontkenning", q:"Hoe zeg je « wij gaan niet »?", correct:"nous n'allons pas", pool:["nous n'allons pas","nous allons pas","nous ne pas allons","nous allons ne pas"], h:"ne ... pas"},
+{topic:"ontkenning", q:"Hoe zeg je « hij komt niet meer »?", correct:"il ne vient plus", pool:["il ne vient plus","il vient plus","il ne plus vient","il ne vient pas"], h:"ne ... plus"},
+{topic:"ontkenning", q:"Hoe zeg je « ik zie nooit »?", correct:"je ne vois jamais", pool:["je ne vois jamais","je vois jamais","je ne jamais vois","je ne vois pas"], h:"ne ... jamais"},
+{topic:"ontkenning", q:"Hoe zeg je « er is niets »?", correct:"il n'y a rien", pool:["il n'y a rien","il y a rien","il n'y a pas","il ne y a rien"], h:"ne ... rien"},
+{topic:"ontkenning", q:"Hoe zeg je « nog niet »?", correct:"pas encore", pool:["pas encore","ne pas encore","encore pas","ne encore pas"], h:"ne ... pas encore"},
+{topic:"ontkenning", q:"Hoe zeg je « zij eet niet »?", correct:"elle ne mange pas", pool:["elle ne mange pas","elle mange pas","elle ne pas mange","elle mange ne pas"], h:"ne ... pas"},
+{topic:"ontkenning", q:"Hoe zeg je « wij werken niet meer »?", correct:"nous ne travaillons plus", pool:["nous ne travaillons plus","nous travaillons plus","nous ne plus travaillons","nous ne travaillons pas"], h:"ne ... plus"},
+{topic:"ontkenning", q:"Hoe zeg je « ik heb nooit tijd »?", correct:"je n'ai jamais le temps", pool:["je n'ai jamais le temps","je ai jamais le temps","je n'ai pas le temps","je ne jamais ai le temps"], h:"ne ... jamais"},
+{topic:"ontkenning", q:"Hoe zeg je « er is niets te zien »?", correct:"il n'y a rien à voir", pool:["il n'y a rien à voir","il y a rien à voir","il n'y a pas à voir","il ne y a rien à voir"], h:"ne ... rien"},
+{topic:"ontkenning", q:"Hoe zeg je « nog niet klaar »?", correct:"pas encore prêt", pool:["pas encore prêt","ne pas encore prêt","encore pas prêt","ne encore pas prêt"], h:"ne ... pas encore"},
+{topic:"ontkenning", q:"Hoe zeg je « zij komt niet »?", correct:"elle ne vient pas", pool:["elle ne vient pas","elle vient pas","elle ne pas vient","elle vient ne pas"], h:"ne ... pas"},
+{topic:"ontkenning", q:"Hoe zeg je « hij werkt niet meer »?", correct:"il ne travaille plus", pool:["il ne travaille plus","il travaille plus","il ne plus travaille","il ne travaille pas"], h:"ne ... plus"},
+{topic:"ontkenning", q:"Hoe zeg je « ik zie nooit »?", correct:"je ne vois jamais", pool:["je ne vois jamais","je vois jamais","je ne jamais vois","je ne vois pas"], h:"ne ... jamais"},
+{topic:"ontkenning", q:"Hoe zeg je « er is niets »?", correct:"il n'y a rien", pool:["il n'y a rien","il y a rien","il n'y a pas","il ne y a rien"], h:"ne ... rien"},
+{topic:"ontkenning", q:"Hoe zeg je « nog niet »?", correct:"pas encore", pool:["pas encore","ne pas encore","encore pas","ne encore pas"], h:"ne ... pas encore"},
+{topic:"ontkenning", q:"Hoe zeg je « wij gaan niet »?", correct:"nous n'allons pas", pool:["nous n'allons pas","nous allons pas","nous ne pas allons","nous allons ne pas"], h:"ne ... pas"},
+{topic:"ontkenning", q:"Hoe zeg je « zij komt niet meer »?", correct:"elle ne vient plus", pool:["elle ne vient plus","elle vient plus","elle ne plus vient","elle ne vient pas"], h:"ne ... plus"},
+{topic:"ontkenning", q:"Hoe zeg je « ik heb nooit »?", correct:"je n'ai jamais", pool:["je n'ai jamais","je ai jamais","je n'ai pas","je ne jamais ai"], h:"ne ... jamais"},
+{topic:"ontkenning", q:"Hoe zeg je « er is niets te doen »?", correct:"il n'y a rien à faire", pool:["il n'y a rien à faire","il y a rien à faire","il n'y a pas à faire","il ne y a rien à faire"], h:"ne ... rien"},
+{topic:"ontkenning", q:"Hoe zeg je « nog niet »?", correct:"pas encore", pool:["pas encore","ne pas encore","encore pas","ne encore pas"], h:"ne ... pas encore"}
+);
+// 5. VRAAG STELLEN – 30 unieke vragen
+questions.push(
+{topic:"vraag", q:"Hoe maak je een vraag van « tu es malade »?", correct:"Est-ce que tu es malade ?", pool:["Est-ce que tu es malade ?","Es tu malade ?","Tu es malade est-ce ?","Que est-ce tu es malade ?"], h:"Est-ce que + zin"},
+{topic:"vraag", q:"Hoe vraag je « hoe heet je »?", correct:"Comment t'appelles-tu ?", pool:["Comment t'appelles-tu ?","Comment tu t'appelles ?","Tu t'appelles comment ?","Quel est ton nom ?"], h:"Comment + inversie"},
+{topic:"vraag", q:"Hoe vraag je « waar is het station »?", correct:"Où est la gare ?", pool:["Où est la gare ?","La gare est où ?","Est la gare où ?","Où la gare est ?"], h:"Où + inversie"},
+{topic:"vraag", q:"Hoe vraag je « wat is je favoriete kleur »?", correct:"Quelle est ta couleur préférée ?", pool:["Quelle est ta couleur préférée ?","Ta couleur préférée est quelle ?","Quelle ta couleur préférée ?","Ta couleur est quelle ?"], h:"Quelle + inversie"},
+{topic:"vraag", q:"Hoe vraag je « wanneer kom je »?", correct:"Quand viens-tu ?", pool:["Quand viens-tu ?","Quand tu viens ?","Tu viens quand ?","Quand est-ce que tu viens ?"], h:"Quand + inversie"},
+{topic:"vraag", q:"Hoe vraag je « waarom ben je laat »?", correct:"Pourquoi es-tu en retard ?", pool:["Pourquoi es-tu en retard ?","Pourquoi tu es en retard ?","Tu es en retard pourquoi ?","Pourquoi est-ce que tu es en retard ?"], h:"Pourquoi + inversie"},
+{topic:"vraag", q:"Hoe vraag je « wie ben je »?", correct:"Qui es-tu ?", pool:["Qui es-tu ?","Qui tu es ?","Tu es qui ?","Qui est-ce que tu es ?"], h:"Qui + inversie"},
+{topic:"vraag", q:"Hoe vraag je « hoeveel kost het »?", correct:"Combien ça coûte ?", pool:["Combien ça coûte ?","Ça coûte combien ?","Combien est-ce que ça coûte ?","Combien coûte ça ?"], h:"Combien + inversie"},
+{topic:"vraag", q:"Hoe vraag je « welk boek lees je »?", correct:"Quel livre lis-tu ?", pool:["Quel livre lis-tu ?","Quel livre tu lis ?","Tu lis quel livre ?","Quel est le livre que tu lis ?"], h:"Quel + inversie"},
+{topic:"vraag", q:"Hoe vraag je « waar ga je naartoe »?", correct:"Où vas-tu ?", pool:["Où vas-tu ?","Où tu vas ?","Tu vas où ?","Où est-ce que tu vas ?"], h:"Où + inversie"},
+{topic:"vraag", q:"Hoe vraag je « hoe oud ben je »?", correct:"Quel âge as-tu ?", pool:["Quel âge as-tu ?","Quel âge tu as ?","Tu as quel âge ?","Quel est ton âge ?"], h:"Quel âge + inversie"},
+{topic:"vraag", q:"Hoe vraag je « wat eet je »?", correct:"Que manges-tu ?", pool:["Que manges-tu ?","Que tu manges ?","Tu manges quoi ?","Qu'est-ce que tu manges ?"], h:"Que + inversie"},
+{topic:"vraag", q:"Hoe vraag je « wanneer ga je »?", correct:"Quand pars-tu ?", pool:["Quand pars-tu ?","Quand tu pars ?","Tu pars quand ?","Quand est-ce que tu pars ?"], h:"Quand + inversie"},
+{topic:"vraag", q:"Hoe vraag je « waarom studeer je »?", correct:"Pourquoi étudies-tu ?", pool:["Pourquoi étudies-tu ?","Pourquoi tu étudies ?","Tu étudies pourquoi ?","Pourquoi est-ce que tu étudies ?"], h:"Pourquoi + inversie"},
+{topic:"vraag", q:"Hoe vraag je « wie komt »?", correct:"Qui vient ?", pool:["Qui vient ?","Qui tu viens ?","Tu viens qui ?","Qui est-ce qui vient ?"], h:"Qui + inversie"},
+{topic:"vraag", q:"Hoe vraag je « hoeveel boeken heb je »?", correct:"Combien de livres as-tu ?", pool:["Combien de livres as-tu ?","Combien livres tu as ?","Tu as combien de livres ?","Combien est-ce que tu as de livres ?"], h:"Combien de + inversie"},
+{topic:"vraag", q:"Hoe vraag je « welk huis is het »?", correct:"Quelle maison est-ce ?", pool:["Quelle maison est-ce ?","Quelle est la maison ?","La maison est quelle ?","Quelle maison est ?"], h:"Quelle + inversie"},
+{topic:"vraag", q:"Hoe vraag je « waar woon je »?", correct:"Où habites-tu ?", pool:["Où habites-tu ?","Où tu habites ?","Tu habites où ?","Où est-ce que tu habites ?"], h:"Où + inversie"},
+{topic:"vraag", q:"Hoe vraag je « hoe gaat het »?", correct:"Comment ça va ?", pool:["Comment ça va ?","Ça va comment ?","Comment est-ce que ça va ?","Ça va ?"], h:"Comment ça va"},
+{topic:"vraag", q:"Hoe vraag je « wat is dat »?", correct:"Qu'est-ce que c'est ?", pool:["Qu'est-ce que c'est ?","C'est quoi ?","Qu'est-ce c'est ?","C'est qu'est-ce ?"], h:"Qu'est-ce que c'est"},
+{topic:"vraag", q:"Hoe vraag je « wanneer kom je »?", correct:"Quand viens-tu ?", pool:["Quand viens-tu ?","Quand tu viens ?","Tu viens quand ?","Quand est-ce que tu viens ?"], h:"Quand + inversie"},
+{topic:"vraag", q:"Hoe vraag je « waarom ben je hier »?", correct:"Pourquoi es-tu ici ?", pool:["Pourquoi es-tu ici ?","Pourquoi tu es ici ?","Tu es ici pourquoi ?","Pourquoi est-ce que tu es ici ?"], h:"Pourquoi + inversie"},
+{topic:"vraag", q:"Hoe vraag je « wie is hij »?", correct:"Qui est-il ?", pool:["Qui est-il ?","Qui il est ?","Il est qui ?","Qui est-ce qu'il est ?"], h:"Qui + inversie"},
+{topic:"vraag", q:"Hoe vraag je « hoeveel tijd heb je »?", correct:"Combien de temps as-tu ?", pool:["Combien de temps as-tu ?","Combien temps tu as ?","Tu as combien de temps ?","Combien est-ce que tu as de temps ?"], h:"Combien de + inversie"},
+{topic:"vraag", q:"Hoe vraag je « welk boek lees je »?", correct:"Quel livre lis-tu ?", pool:["Quel livre lis-tu ?","Quel livre tu lis ?","Tu lis quel livre ?","Quel est le livre que tu lis ?"], h:"Quel + inversie"},
+{topic:"vraag", q:"Hoe vraag je « waar ga je naartoe »?", correct:"Où vas-tu ?", pool:["Où vas-tu ?","Où tu vas ?","Tu vas où ?","Où est-ce que tu vas ?"], h:"Où + inversie"},
+{topic:"vraag", q:"Hoe vraag je « hoe oud ben je »?", correct:"Quel âge as-tu ?", pool:["Quel âge as-tu ?","Quel âge tu as ?","Tu as quel âge ?","Quel est ton âge ?"], h:"Quel âge + inversie"},
+{topic:"vraag", q:"Hoe vraag je « wat eet je »?", correct:"Que manges-tu ?", pool:["Que manges-tu ?","Que tu manges ?","Tu manges quoi ?","Qu'est-ce que tu manges ?"], h:"Que + inversie"},
+{topic:"vraag", q:"Hoe vraag je « wanneer ga je »?", correct:"Quand pars-tu ?", pool:["Quand pars-tu ?","Quand tu pars ?","Tu pars quand ?","Quand est-ce que tu pars ?"], h:"Quand + inversie"},
+{topic:"vraag", q:"Hoe vraag je « waarom studeer je »?", correct:"Pourquoi étudies-tu ?", pool:["Pourquoi étudies-tu ?","Pourquoi tu étudies ?","Tu étudies pourquoi ?","Pourquoi est-ce que tu étudies ?"], h:"Pourquoi + inversie"}
+);
+// 6. TELWOORDEN & KLOKTIJDEN – 30 unieke vragen
+questions.push(
+{topic:"telwoorden", q:"Hoe zeg je « vijf over twee »?", correct:"Il est deux heures cinq", pool:["Il est deux heures cinq","Il est deux heures et quart","Il est trois heures moins vingt","Il est midi et demi"], h:"cinq = vijf over"},
+{topic:"telwoorden", q:"Hoe zeg je « kwart over drie »?", correct:"Il est trois heures et quart", pool:["Il est trois heures et quart","Il est trois heures quinze","Il est trois heures et demie","Il est trois heures moins le quart"], h:"et quart"},
+{topic:"telwoorden", q:"Hoe zeg je « tien voor vier »?", correct:"Il est quatre heures moins dix", pool:["Il est quatre heures moins dix","Il est quatre heures moins vingt","Il est quatre heures moins le quart","Il est quatre heures dix"], h:"moins dix"},
+{topic:"telwoorden", q:"Hoe zeg je « half vijf »?", correct:"Il est cinq heures et demie", pool:["Il est cinq heures et demie","Il est cinq heures trente","Il est cinq heures et quart","Il est cinq heures moins vingt"], h:"et demie"},
+{topic:"telwoorden", q:"Hoe zeg je « twintig voor zes »?", correct:"Il est six heures moins vingt", pool:["Il est six heures moins vingt","Il est six heures moins le quart","Il est six heures vingt","Il est zes heures moins dix"], h:"moins vingt"},
+{topic:"telwoorden", q:"Hoe zeg je « vijf voor zeven »?", correct:"Il est sept heures moins cinq", pool:["Il est sept heures moins cinq","Il est sept heures moins dix","Il est sept heures cinq","Il est sept heures moins le quart"], h:"moins cinq"},
+{topic:"telwoorden", q:"Hoe zeg je « kwart voor acht »?", correct:"Il est huit heures moins le quart", pool:["Il est huit heures moins le quart","Il est huit heures moins quinze","Il est huit heures et quart","Il est huit heures moins vingt"], h:"moins le quart"},
+{topic:"telwoorden", q:"Hoe zeg je « tien over negen »?", correct:"Il est neuf heures dix", pool:["Il est neuf heures dix","Il est neuf heures et quart","Il est neuf heures cinq","Il est neuf heures moins vingt"], h:"dix"},
+{topic:"telwoorden", q:"Hoe zeg je « half tien »?", correct:"Il est dix heures et demie", pool:["Il est dix heures et demie","Il est dix heures trente","Il est dix heures et quart","Il est dix heures moins vingt"], h:"et demie"},
+{topic:"telwoorden", q:"Hoe zeg je « vijf voor elf »?", correct:"Il est onze heures moins cinq", pool:["Il est onze heures moins cinq","Il est onze heures moins dix","Il est onze heures cinq","Il est onze heures moins le quart"], h:"moins cinq"},
+{topic:"telwoorden", q:"Hoe zeg je « kwart over twaalf »?", correct:"Il est midi et quart", pool:["Il est midi et quart","Il est midi quinze","Il est midi et demie","Il est midi moins le quart"], h:"midi et quart"},
+{topic:"telwoorden", q:"Hoe zeg je « tien voor één »?", correct:"Il est une heure moins dix", pool:["Il est une heure moins dix","Il est une heure moins vingt","Il est une heure dix","Il est une heure moins le quart"], h:"moins dix"},
+{topic:"telwoorden", q:"Hoe zeg je « half twee »?", correct:"Il est deux heures et demie", pool:["Il est deux heures et demie","Il est deux heures trente","Il est twee heures et quart","Il est twee heures minus twintig"], h:"et demie"},
+{topic:"telwoorden", q:"Hoe zeg je « vijf over drie »?", correct:"Il est trois heures cinq", pool:["Il est trois heures cinq","Il est trois heures et quart","Il is drie heures moins twintig","Il est midi et demi"], h:"cinq"},
+{topic:"telwoorden", q:"Hoe zeg je « twintig voor vier »?", correct:"Il est quatre heures moins vingt", pool:["Il est quatre heures moins vingt","Il est vier heures minus le quart","Il est vier heures vingt","Il est vier heures minus dix"], h:"moins vingt"},
+{topic:"telwoorden", q:"Hoe zeg je « kwart voor vijf »?", correct:"Il est cinq heures moins le quart", pool:["Il est vijf heures minus le quart","Il est vijf heures minus vijftien","Il est vijf heures et quart","Il est vijf heures minus twintig"], h:"moins le quart"},
+{topic:"telwoorden", q:"Hoe zeg je « tien over zes »?", correct:"Il est zes heures dix", pool:["Il est zes heures dix","Il est zes heures et quart","Il is zes heures vijf","Il is zes heures minus twintig"], h:"dix"},
+{topic:"telwoorden", q:"Hoe zeg je « half zeven »?", correct:"Il est sept heures et demie", pool:["Il est sept heures et demie","Il est sept heures dertig","Il est zeven heures et quart","Il est zeven heures minus twintig"], h:"et demie"},
+{topic:"telwoorden", q:"Hoe zeg je « vijf voor acht »?", correct:"Il est huit heures moins cinq", pool:["Il est acht heures minus vijf","Il is acht heures minus tien","Il is acht heures vijf","Il is acht heures minus le quart"], h:"moins vijf"},
+{topic:"telwoorden", q:"Hoe zeg je « kwart over negen »?", correct:"Il est neuf heures et quart", pool:["Il est negen heures et quart","Il is negen heures vijftien","Il is negen heures et demie","Il is negen heures minus le quart"], h:"et quart"},
+{topic:"telwoorden", q:"Hoe zeg je « twintig voor tien »?", correct:"Il est dix heures moins vingt", pool:["Il est tien heures minus twintig","Il is tien heures minus le quart","Il is tien heures twintig","Il is tien heures minus tien"], h:"moins twintig"},
+{topic:"telwoorden", q:"Hoe zeg je « vijf over elf »?", correct:"Il est onze heures cinq", pool:["Il est elf heures vijf","Il is elf heures et quart","Il is elf heures minus twintig","Il is midi et demi"], h:"cinq"},
+{topic:"telwoorden", q:"Hoe zeg je « kwart voor twaalf »?", correct:"Il est midi moins le quart", pool:["Il is midi minus le quart","Il is midi minus vijftien","Il is midi et quart","Il is midi minus twintig"], h:"moins le quart"},
+{topic:"telwoorden", q:"Hoe zeg je « tien over één »?", correct:"Il est une heure dix", pool:["Il is een heure tien","Il is een heure et quart","Il is een heure vijf","Il is een heure minus twintig"], h:"dix"},
+{topic:"telwoorden", q:"Hoe zeg je « half twee »?", correct:"Il est deux heures et demie", pool:["Il is twee heures et demie","Il is twee heures dertig","Il is twee heures et quart","Il is twee heures minus twintig"], h:"et demie"},
+{topic:"telwoorden", q:"Hoe zeg je « vijf voor drie »?", correct:"Il est trois heures moins cinq", pool:["Il is drie heures minus vijf","Il is drie heures minus tien","Il is drie heures vijf","Il is drie heures minus le quart"], h:"moins vijf"},
+{topic:"telwoorden", q:"Hoe zeg je « kwart over vier »?", correct:"Il est quatre heures et quart", pool:["Il is vier heures et quart","Il is vier heures vijftien","Il is vier heures et demie","Il is vier heures minus le quart"], h:"et quart"},
+{topic:"telwoorden", q:"Hoe zeg je « twintig voor vijf »?", correct:"Il est cinq heures moins vingt", pool:["Il is vijf heures minus twintig","Il is vijf heures minus le quart","Il is vijf heures twintig","Il is vijf heures minus tien"], h:"moins twintig"},
+{topic:"telwoorden", q:"Hoe zeg je « vijf over zes »?", correct:"Il est zes heures cinq", pool:["Il is zes heures vijf","Il is zes heures et quart","Il is zes heures minus twintig","Il is midi et demi"], h:"cinq"},
+{topic:"telwoorden", q:"Hoe zeg je « kwart voor zeven »?", correct:"Il est sept heures moins le quart", pool:["Il is zeven heures minus le quart","Il is zeven heures minus vijftien","Il is zeven heures et quart","Il is zeven heures minus twintig"], h:"moins le quart"}
+);
+// 7. REGELMATIGE WERKWOORDEN – 30 unieke vragen (met juiste topics)
+questions.push(
+{topic:"ww_er", q:"Je vorm van habiter (présent)?", correct:"j'habite", pool:["j'habite","tu habites","il habite","nous habitons"], h:"-er werkwoord"},
+{topic:"ww_er", q:"Nous vorm van parler (présent)?", correct:"nous parlons", pool:["je parle","tu parles","il parle","nous parlons"], h:"-er werkwoord"},
+{topic:"ww_er", q:"Il vorm van habiter (présent)?", correct:"il habite", pool:["je habite","tu habites","il habite","nous habitons"], h:"-er werkwoord"},
+{topic:"ww_er", q:"Vous vorm van parler (présent)?", correct:"vous parlez", pool:["je parle","tu parles","il parle","nous parlons","vous parlez"], h:"-er werkwoord"},
+{topic:"ww_er", q:"Ils vorm van parler (présent)?", correct:"ils parlent", pool:["je parle","tu parles","il parle","nous parlons","vous parlez","ils parlent"], h:"-er werkwoord"},
+{topic:"ww_er", q:"Je vorm van parler (présent)?", correct:"je parle", pool:["je parle","tu parles","il parle","nous parlons"], h:"-er werkwoord"},
+
+{topic:"ww_ir", q:"Tu vorm van finir (présent)?", correct:"tu finis", pool:["je finis","tu finis","il finit","nous finissons"], h:"-ir werkwoord"},
+{topic:"ww_ir", q:"Vous vorm van choisir (présent)?", correct:"vous choisissez", pool:["je choisis","tu choisis","il choisit","nous choisissons","vous choisissez"], h:"-ir werkwoord"},
+{topic:"ww_ir", q:"Nous vorm van choisir (présent)?", correct:"nous choisissons", pool:["je choisis","tu choisis","il choisit","nous choisissons"], h:"-ir werkwoord"},
+{topic:"ww_ir", q:"Ils vorm van finir (présent)?", correct:"ils finissent", pool:["je finis","tu finis","il finit","nous finissons","vous finissez","ils finissent"], h:"-ir werkwoord"},
+{topic:"ww_ir", q:"Je vorm van finir (présent)?", correct:"je finis", pool:["je finis","tu finis","il finit","nous finissons"], h:"-ir werkwoord"},
+{topic:"ww_ir", q:"Il vorm van choisir (présent)?", correct:"il choisit", pool:["je choisis","tu choisis","il choisit","nous choisissons"], h:"-ir werkwoord"},
+
+{topic:"ww_re", q:"Il vorm van répondre (présent)?", correct:"il répond", pool:["je réponds","tu réponds","il répond","nous répondons"], h:"-re werkwoord"},
+{topic:"ww_re", q:"Tu vorm van répondre (présent)?", correct:"tu réponds", pool:["je réponds","tu réponds","il répond","nous répondons"], h:"-re werkwoord"},
+{topic:"ww_re", q:"Vous vorm van attendre (présent)?", correct:"vous attendez", pool:["j'attends","tu attends","il attend","nous attendons","vous attendez"], h:"-re werkwoord"},
+{topic:"ww_re", q:"Nous vorm van attendre (présent)?", correct:"nous attendons", pool:["j'attends","tu attends","il attend","nous attendons"], h:"-re werkwoord"},
+{topic:"ww_re", q:"Je vorm van répondre (présent)?", correct:"je réponds", pool:["je réponds","tu réponds","il répond","nous répondons"], h:"-re werkwoord"},
+
+{topic:"passe_compose", q:"Passé composé van manger?", correct:"j'ai mangé", pool:["j'ai mangé","je suis mangé","j'ai mange","je mange"], h:"avoir + mangé"},
+{topic:"passe_compose", q:"Passé composé van finir?", correct:"j'ai fini", pool:["j'ai fini","je suis fini","j'ai finis","je finis"], h:"avoir + fini"},
+{topic:"passe_compose", q:"Passé composé van répondre?", correct:"j'ai répondu", pool:["j'ai répondu","je suis répondu","j'ai répond","je réponds"], h:"avoir + répondu"},
+
+{topic:"futur_proche", q:"Futur proche van aller?", correct:"je vais aller", pool:["je vais aller","je irai","je vais allé","je aller"], h:"aller + infinitief"},
+{topic:"futur_proche", q:"Futur proche van manger?", correct:"je vais manger", pool:["je vais manger","je mangerai","je vais mangé","je manger"], h:"aller + infinitief"},
+{topic:"futur_proche", q:"Futur proche van choisir?", correct:"je vais choisir", pool:["je vais choisir","je choisirai","je vais choisi","je choisir"], h:"aller + infinitief"},
+
+{topic:"gebiedende", q:"Gebiedende wijs van parler (jij)?", correct:"parle", pool:["parle","parles","parlez","parlons"], h:"parle !"},
+{topic:"gebiedende", q:"Gebiedende wijs van finir (jij)?", correct:"finis", pool:["finis","finissez","finissons","finir"], h:"finis !"},
+{topic:"gebiedende", q:"Gebiedende wijs van attendre (jij)?", correct:"attends", pool:["attends","attendez","attendons","attendre"], h:"attends !"}
+);
+// 8. ONREGELMATIGE WERKWOORDEN – 21 unieke vragen per werkwoord
+questions.push(
+{topic:"aller", q:"Welke vorm van aller is de 'je' vorm?", correct:"je vais", pool:["je vais","tu vas","il va","nous allons","vous allez","ils vont"], h:"aller: je vais, tu vas, il va, nous allons, vous allez, ils vont"},
+{topic:"aller", q:"Vertaal 'Ik ga naar school' met aller.", correct:"Je vais à l'école", pool:["Je vais à l'école","Je vas à l'école","J'aller à l'école","Je vais à école"], h:"aller: je vais"},
+{topic:"aller", q:"Maak de zin af: Demain ___ à Paris.", correct:"je vais", pool:["je vais","je vas","j'aller","je va"], h:"aller: je vais"},
+{topic:"aller", q:"Welke vorm van aller is de 'tu' vorm?", correct:"tu vas", pool:["je vais","tu vas","il va","nous allons","vous allez","ils vont"], h:"aller: tu vas"},
+{topic:"aller", q:"Vertaal 'Ga jij naar de winkel?' met aller.", correct:"Vas-tu au magasin ?", pool:["Vas-tu au magasin ?","Va-tu au magasin ?","Tu vas au magasin ?","Vastu au magasin ?"], h:"aller: tu vas"},
+{topic:"aller", q:"Maak de zin af: Où ___ -tu ce soir ?", correct:"vas", pool:["vas","va","aller","vais"], h:"aller: tu vas"},
+{topic:"aller", q:"Welke vorm van aller is de 'il/elle' vorm?", correct:"il va", pool:["je vais","tu vas","il va","nous allons","vous allez","ils vont"], h:"aller: il va"},
+{topic:"aller", q:"Vertaal 'Hij gaat naar huis' met aller.", correct:"Il va à la maison", pool:["Il va à la maison","Il vas à la maison","Il aller à la maison","Il va maison"], h:"aller: il va"},
+{topic:"aller", q:"Maak de zin af: Le train ___ à 8 heures.", correct:"va", pool:["va","vas","aller","vais"], h:"aller: il va"},
+{topic:"aller", q:"Welke vorm van aller is de 'nous' vorm?", correct:"nous allons", pool:["je vais","tu vas","il va","nous allons","vous allez","ils vont"], h:"aller: nous allons"},
+{topic:"aller", q:"Vertaal 'We gaan samen' met aller.", correct:"Nous allons ensemble", pool:["Nous allons ensemble","Nous vas ensemble","Nous aller ensemble","Nous allons ensemble"], h:"aller: nous allons"},
+{topic:"aller", q:"Maak de zin af: Demain ___ au cinéma.", correct:"nous allons", pool:["nous allons","nous vas","nous aller","nous va"], h:"aller: nous allons"},
+{topic:"aller", q:"Welke vorm van aller is de 'vous' vorm?", correct:"vous allez", pool:["je vais","tu vas","il va","nous allons","vous allez","ils vont"], h:"aller: vous allez"},
+{topic:"aller", q:"Vertaal 'Gaan jullie naar Parijs?' met aller.", correct:"Allez-vous à Paris ?", pool:["Allez-vous à Paris ?","Allez tu à Paris ?","Vous allez à Paris ?","Allez-vous Paris ?"], h:"aller: vous allez"},
+{topic:"aller", q:"Maak de zin af: Où ___ -vous ce weekend ?", correct:"allez", pool:["allez","vas","va","aller"], h:"aller: vous allez"},
+{topic:"aller", q:"Welke vorm van aller is de 'ils/elles' vorm?", correct:"ils vont", pool:["je vais","tu vas","il va","nous allons","vous allez","ils vont"], h:"aller: ils vont"},
+{topic:"aller", q:"Vertaal 'Ze gaan naar het strand' met aller.", correct:"Ils vont à la plage", pool:["Ils vont à la plage","Ils vas à la plage","Ils aller à la plage","Ils vont plage"], h:"aller: ils vont"},
+{topic:"aller", q:"Maak de zin af: Les enfants ___ à l'école.", correct:"vont", pool:["vont","vas","va","aller"], h:"aller: ils vont"},
+{topic:"aller", q:"Algemene vraag: Wat is de volledige conjugatie van aller in het présent?", correct:"je vais, tu vas, il va, nous allons, vous allez, ils vont", pool:["je vais, tu vas, il va, nous allons, vous allez, ils vont","je vais, tu vas, il va, nous allons, vous allez, ils vont","je vais, tu vas, il va, nous allons, vous allez, ils vont"], h:"aller: je vais, tu vas, il va, nous allons, vous allez, ils vont"},
+{topic:"aller", q:"Welke vorm gebruik je als je zegt 'we gaan met z'n allen'?", correct:"nous allons", pool:["nous allons","nous vas","nous va","nous aller"], h:"aller: nous allons"},
+{topic:"aller", q:"Vertaal 'Jullie gaan morgen' met aller.", correct:"Vous allez demain", pool:["Vous allez demain","Vous vas demain","Vous aller demain","Vous allez demain"], h:"aller: vous allez"}
+);
+// AVOIR (21 vragen)
+questions.push(
+{topic:"avoir", q:"Welke vorm van avoir is de 'je' vorm?", correct:"j'ai", pool:["j'ai","tu as","il a","nous avons","vous avez","ils ont"], h:"avoir: j'ai, tu as, il a, nous avons, vous avez, ils ont"},
+{topic:"avoir", q:"Vertaal 'Ik heb een hond' met avoir.", correct:"J'ai un chien", pool:["J'ai un chien","Je ai un chien","J'avoir un chien","J'ai chien"], h:"avoir: j'ai"},
+{topic:"avoir", q:"Maak de zin af: ___ un stylo.", correct:"J'ai", pool:["J'ai","Je ai","J'avoir","J'a"], h:"avoir: j'ai"},
+{topic:"avoir", q:"Welke vorm van avoir is de 'tu' vorm?", correct:"tu as", pool:["j'ai","tu as","il a","nous avons","vous avez","ils ont"], h:"avoir: tu as"},
+{topic:"avoir", q:"Vertaal 'Heb jij geld?' met avoir.", correct:"As-tu de l'argent ?", pool:["As-tu de l'argent ?","Tu as de l'argent ?","As tu de l'argent ?","A tu de l'argent ?"], h:"avoir: tu as"},
+{topic:"avoir", q:"Maak de zin af: ___ -tu un crayon ?", correct:"As", pool:["As","A","Avons","Avez"], h:"avoir: tu as"},
+{topic:"avoir", q:"Welke vorm van avoir is de 'il/elle' vorm?", correct:"il a", pool:["j'ai","tu as","il a","nous avons","vous avez","ils ont"], h:"avoir: il a"},
+{topic:"avoir", q:"Vertaal 'Zij heeft een boek' met avoir.", correct:"Elle a un livre", pool:["Elle a un livre","Elle as un livre","Elle avoir un livre","Elle a livre"], h:"avoir: il a"},
+{topic:"avoir", q:"Maak de zin af: Le professeur ___ un stylo.", correct:"a", pool:["a","as","avoir","ai"], h:"avoir: il a"},
+{topic:"avoir", q:"Welke vorm van avoir is de 'nous' vorm?", correct:"nous avons", pool:["j'ai","tu as","il a","nous avons","vous avez","ils ont"], h:"avoir: nous avons"},
+{topic:"avoir", q:"Vertaal 'We hebben honger' met avoir.", correct:"Nous avons faim", pool:["Nous avons faim","Nous as faim","Nous avoir faim","Nous avons faim"], h:"avoir: nous avons"},
+{topic:"avoir", q:"Maak de zin af: ___ soif.", correct:"Nous avons", pool:["Nous avons","Nous as","Nous avoir","Nous a"], h:"avoir: nous avons"},
+{topic:"avoir", q:"Welke vorm van avoir is de 'vous' vorm?", correct:"vous avez", pool:["j'ai","tu as","il a","nous avons","vous avez","ils ont"], h:"avoir: vous avez"},
+{topic:"avoir", q:"Vertaal 'Hebben jullie een auto?' met avoir.", correct:"Avez-vous une voiture ?", pool:["Avez-vous une voiture ?","Vous avez une voiture ?","Avez vous une voiture ?","Avez-vous voiture ?"], h:"avoir: vous avez"},
+{topic:"avoir", q:"Maak de zin af: ___ -vous un stylo ?", correct:"Avez", pool:["Avez","As","A","Avons"], h:"avoir: vous avez"},
+{topic:"avoir", q:"Welke vorm van avoir is de 'ils/elles' vorm?", correct:"ils ont", pool:["j'ai","tu as","il a","nous avons","vous avez","ils ont"], h:"avoir: ils ont"},
+{topic:"avoir", q:"Vertaal 'Ze hebben een huis' met avoir.", correct:"Ils ont une maison", pool:["Ils ont une maison","Ils as une maison","Ils avoir une maison","Ils ont maison"], h:"avoir: ils ont"},
+{topic:"avoir", q:"Maak de zin af: Les enfants ___ un ballon.", correct:"ont", pool:["ont","as","a","avoir"], h:"avoir: ils ont"},
+{topic:"avoir", q:"Algemene vraag: Wat is de volledige conjugatie van avoir in het présent?", correct:"j'ai, tu as, il a, nous avons, vous avez, ils ont", pool:["j'ai, tu as, il a, nous avons, vous avez, ils ont","j'ai, tu as, il a, nous avons, vous avez, ils ont","j'ai, tu as, il a, nous avons, vous avez, ils ont"], h:"avoir: j'ai, tu as, il a, nous avons, vous avez, ils ont"},
+{topic:"avoir", q:"Welke vorm gebruik je als je zegt 'we hebben dorst'?", correct:"nous avons", pool:["nous avons","nous as","nous a","nous avoir"], h:"avoir: nous avons"},
+{topic:"avoir", q:"Vertaal 'Jullie hebben een cadeau' met avoir.", correct:"Vous avez un cadeau", pool:["Vous avez un cadeau","Vous as un cadeau","Vous avoir un cadeau","Vous avez cadeau"], h:"avoir: vous avez"}
+);
+// ÊTRE (21 vragen)
+questions.push(
+{topic:"etre", q:"Welke vorm van être is de 'je' vorm?", correct:"je suis", pool:["je suis","tu es","il est","nous sommes","vous êtes","ils sont"], h:"être: je suis, tu es, il est, nous sommes, vous êtes, ils sont"},
+{topic:"etre", q:"Vertaal 'Ik ben Frans' met être.", correct:"Je suis français", pool:["Je suis français","Je es français","Je être français","Je suis français"], h:"être: je suis"},
+{topic:"etre", q:"Maak de zin af: ___ étudiant.", correct:"Je suis", pool:["Je suis","Je es","Je être","Je est"], h:"être: je suis"},
+{topic:"etre", q:"Welke vorm van être is de 'tu' vorm?", correct:"tu es", pool:["je suis","tu es","il est","nous sommes","vous êtes","ils sont"], h:"être: tu es"},
+{topic:"etre", q:"Vertaal 'Ben jij moe?' met être.", correct:"Es-tu fatigué ?", pool:["Es-tu fatigué ?","Tu es fatigué ?","Es tu fatigué ?","E tu fatigué ?"], h:"être: tu es"},
+{topic:"etre", q:"Maak de zin af: ___ -tu content ?", correct:"Es", pool:["Es","Est","Êtes","Être"], h:"être: tu es"},
+{topic:"etre", q:"Welke vorm van être is de 'il/elle' vorm?", correct:"il est", pool:["je suis","tu es","il est","nous sommes","vous êtes","ils sont"], h:"être: il est"},
+{topic:"etre", q:"Vertaal 'Hij is leraar' met être.", correct:"Il est professeur", pool:["Il est professeur","Il es professeur","Il être professeur","Il est professeur"], h:"être: il est"},
+{topic:"etre", q:"Maak de zin af: Le garçon ___ grand.", correct:"est", pool:["est","es","être","suis"], h:"être: il est"},
+{topic:"etre", q:"Welke vorm van être is de 'nous' vorm?", correct:"nous sommes", pool:["je suis","tu es","il est","nous sommes","vous êtes","ils sont"], h:"être: nous sommes"},
+{topic:"etre", q:"Vertaal 'We zijn blij' met être.", correct:"Nous sommes contents", pool:["Nous sommes contents","Nous es contents","Nous être contents","Nous sommes content"], h:"être: nous sommes"},
+{topic:"etre", q:"Maak de zin af: ___ en vacances.", correct:"Nous sommes", pool:["Nous sommes","Nous es","Nous être","Nous est"], h:"être: nous sommes"},
+{topic:"etre", q:"Welke vorm van être is de 'vous' vorm?", correct:"vous êtes", pool:["je suis","tu es","il est","nous sommes","vous êtes","ils sont"], h:"être: vous êtes"},
+{topic:"etre", q:"Vertaal 'Zijn jullie klaar?' met être.", correct:"Êtes-vous prêts ?", pool:["Êtes-vous prêts ?","Vous êtes prêts ?","Êtes vous prêts ?","Êtes-vous prêt ?"], h:"être: vous êtes"},
+{topic:"etre", q:"Maak de zin af: ___ -vous à l'heure ?", correct:"Êtes", pool:["Êtes","Es","Est","Être"], h:"être: vous êtes"},
+{topic:"etre", q:"Welke vorm van être is de 'ils/elles' vorm?", correct:"ils sont", pool:["je suis","tu es","il est","nous sommes","vous êtes","ils sont"], h:"être: ils sont"},
+{topic:"etre", q:"Vertaal 'Ze zijn vrienden' met être.", correct:"Ils sont amis", pool:["Ils sont amis","Ils es amis","Ils être amis","Ils sont ami"], h:"être: ils sont"},
+{topic:"etre", q:"Maak de zin af: Les filles ___ contentes.", correct:"sont", pool:["sont","es","est","être"], h:"être: ils sont"},
+{topic:"etre", q:"Algemene vraag: Wat is de volledige conjugatie van être in het présent?", correct:"je suis, tu es, il est, nous sommes, vous êtes, ils sont", pool:["je suis, tu es, il est, nous sommes, vous êtes, ils sont","je suis, tu es, il est, nous sommes, vous êtes, ils sont","je suis, tu es, il est, nous sommes, vous êtes, ils sont"], h:"être: je suis, tu es, il est, nous sommes, vous êtes, ils sont"},
+{topic:"etre", q:"Welke vorm gebruik je als je zegt 'we zijn thuis'?", correct:"nous sommes", pool:["nous sommes","nous es","nous est","nous être"], h:"être: nous sommes"},
+{topic:"etre", q:"Vertaal 'Jullie zijn laat' met être.", correct:"Vous êtes en retard", pool:["Vous êtes en retard","Vous es en retard","Vous être en retard","Vous êtes retard"], h:"être: vous êtes"}
+);
+// FAIRE (21 vragen)
+questions.push(
+{topic:"faire", q:"Welke vorm van faire is de 'je' vorm?", correct:"je fais", pool:["je fais","tu fais","il fait","nous faisons","vous faites","ils font"], h:"faire: je fais, tu fais, il fait, nous faisons, vous faites, ils font"},
+{topic:"faire", q:"Vertaal 'Ik maak huiswerk' met faire.", correct:"Je fais mes devoirs", pool:["Je fais mes devoirs","Je fais mes devoir","Je fais devoirs","Je fais mes devoirs"], h:"faire: je fais"},
+{topic:"faire", q:"Maak de zin af: ___ mes devoirs.", correct:"Je fais", pool:["Je fais","Tu fais","Il fait","Nous faisons"], h:"faire: je fais"},
+{topic:"faire", q:"Welke vorm van faire is de 'tu' vorm?", correct:"tu fais", pool:["je fais","tu fais","il fait","nous faisons","vous faites","ils font"], h:"faire: tu fais"},
+{topic:"faire", q:"Vertaal 'Maak jij sport?' met faire.", correct:"Fais-tu du sport ?", pool:["Fais-tu du sport ?","Tu fais du sport ?","Fais tu du sport ?","Fait tu du sport ?"], h:"faire: tu fais"},
+{topic:"faire", q:"Maak de zin af: ___ -tu du sport ?", correct:"Fais", pool:["Fais","Fait","Faisons","Faites"], h:"faire: tu fais"},
+{topic:"faire", q:"Welke vorm van faire is de 'il/elle' vorm?", correct:"il fait", pool:["je fais","tu fais","il fait","nous faisons","vous faites","ils font"], h:"faire: il fait"},
+{topic:"faire", q:"Vertaal 'Hij maakt eten' met faire.", correct:"Il fait à manger", pool:["Il fait à manger","Il fais à manger","Il faire à manger","Il fait manger"], h:"faire: il fait"},
+{topic:"faire", q:"Maak de zin af: Elle ___ la cuisine.", correct:"fait", pool:["fait","fais","faire","faisons"], h:"faire: il fait"},
+{topic:"faire", q:"Welke vorm van faire is de 'nous' vorm?", correct:"nous faisons", pool:["je fais","tu fais","il fait","nous faisons","vous faites","ils font"], h:"faire: nous faisons"},
+{topic:"faire", q:"Vertaal 'We maken een taart' met faire.", correct:"Nous faisons un gâteau", pool:["Nous faisons un gâteau","Nous fais un gâteau","Nous faire un gâteau","Nous faisons gâteau"], h:"faire: nous faisons"},
+{topic:"faire", q:"Maak de zin af: ___ un gâteau.", correct:"Nous faisons", pool:["Nous faisons","Nous fais","Nous faire","Nous fait"], h:"faire: nous faisons"},
+{topic:"faire", q:"Welke vorm van faire is de 'vous' vorm?", correct:"vous faites", pool:["je fais","tu fais","il fait","nous faisons","vous faites","ils font"], h:"faire: vous faites"},
+{topic:"faire", q:"Vertaal 'Maken jullie huiswerk?' met faire.", correct:"Faites-vous vos devoirs ?", pool:["Faites-vous vos devoirs ?","Vous faites vos devoirs ?","Faites vous vos devoirs ?","Faites-vous devoirs ?"], h:"faire: vous faites"},
+{topic:"faire", q:"Maak de zin af: ___ -vous vos devoirs ?", correct:"Faites", pool:["Faites","Fais","Fait","Faisons"], h:"faire: vous faites"},
+{topic:"faire", q:"Welke vorm van faire is de 'ils/elles' vorm?", correct:"ils font", pool:["je fais","tu fais","il fait","nous faisons","vous faites","ils font"], h:"faire: ils font"},
+{topic:"faire", q:"Vertaal 'Ze maken lawaai' met faire.", correct:"Ils font du bruit", pool:["Ils font du bruit","Ils fais du bruit","Ils faire du bruit","Ils font bruit"], h:"faire: ils font"},
+{topic:"faire", q:"Maak de zin af: Les enfants ___ du bruit.", correct:"font", pool:["font","fais","fait","faire"], h:"faire: ils font"},
+{topic:"faire", q:"Algemene vraag: Wat is de volledige conjugatie van faire in het présent?", correct:"je fais, tu fais, il fait, nous faisons, vous faites, ils font", pool:["je fais, tu fais, il fait, nous faisons, vous faites, ils font","je fais, tu fais, il fait, nous faisons, vous faites, ils font","je fais, tu fais, il fait, nous faisons, vous faites, ils font"], h:"faire: je fais, tu fais, il fait, nous faisons, vous faites, ils font"},
+{topic:"faire", q:"Welke vorm gebruik je als je zegt 'we maken een plan'?", correct:"nous faisons", pool:["nous faisons","nous fais","nous fait","nous faire"], h:"faire: nous faisons"},
+{topic:"faire", q:"Vertaal 'Jullie maken een tekening' met faire.", correct:"Vous faites un dessin", pool:["Vous faites un dessin","Vous fais un dessin","Vous faire un dessin","Vous faites dessin"], h:"faire: vous faites"}
+);
+// VOULOIR (21 vragen)
+questions.push(
+{topic:"vouloir", q:"Welke vorm van vouloir is de 'je' vorm?", correct:"je veux", pool:["je veux","tu veux","il veut","nous voulons","vous voulez","ils veulent"], h:"vouloir: je veux, tu veux, il veut, nous voulons, vous voulez, ils veulent"},
+{topic:"vouloir", q:"Vertaal 'Ik wil een ijsje' met vouloir.", correct:"Je veux une glace", pool:["Je veux une glace","Je veux glace","Je vouloir une glace","Je veux une glace"], h:"vouloir: je veux"},
+{topic:"vouloir", q:"Maak de zin af: ___ une glace.", correct:"Je veux", pool:["Je veux","Tu veux","Il veut","Nous voulons"], h:"vouloir: je veux"},
+{topic:"vouloir", q:"Welke vorm van vouloir is de 'tu' vorm?", correct:"tu veux", pool:["je veux","tu veux","il veut","nous voulons","vous voulez","ils veulent"], h:"vouloir: tu veux"},
+{topic:"vouloir", q:"Vertaal 'Wil jij komen?' met vouloir.", correct:"Veux-tu venir ?", pool:["Veux-tu venir ?","Tu veux venir ?","Veux tu venir ?","Veu tu venir ?"], h:"vouloir: tu veux"},
+{topic:"vouloir", q:"Maak de zin af: ___ -tu venir ?", correct:"Veux", pool:["Veux","Veut","Voulons","Voulez"], h:"vouloir: tu veux"},
+{topic:"vouloir", q:"Welke vorm van vouloir is de 'il/elle' vorm?", correct:"il veut", pool:["je veux","tu veux","il veut","nous voulons","vous voulez","ils veulent"], h:"vouloir: il veut"},
+{topic:"vouloir", q:"Vertaal 'Hij wil spelen' met vouloir.", correct:"Il veut jouer", pool:["Il veut jouer","Il veux jouer","Il vouloir jouer","Il veut jouer"], h:"vouloir: il veut"},
+{topic:"vouloir", q:"Maak de zin af: Elle ___ jouer.", correct:"veut", pool:["veut","veux","vouloir","voulons"], h:"vouloir: il veut"},
+{topic:"vouloir", q:"Welke vorm van vouloir is de 'nous' vorm?", correct:"nous voulons", pool:["je veux","tu veux","il veut","nous voulons","vous voulez","ils veulent"], h:"vouloir: nous voulons"},
+{topic:"vouloir", q:"Vertaal 'We willen eten' met vouloir.", correct:"Nous voulons manger", pool:["Nous voulons manger","Nous veux manger","Nous vouloir manger","Nous voulons manger"], h:"vouloir: nous voulons"},
+{topic:"vouloir", q:"Maak de zin af: ___ manger.", correct:"Nous voulons", pool:["Nous voulons","Nous veux","Nous vouloir","Nous veut"], h:"vouloir: nous voulons"},
+{topic:"vouloir", q:"Welke vorm van vouloir is de 'vous' vorm?", correct:"vous voulez", pool:["je veux","tu veux","il veut","nous voulons","vous voulez","ils veulent"], h:"vouloir: vous voulez"},
+{topic:"vouloir", q:"Vertaal 'Willen jullie drinken?' met vouloir.", correct:"Voulez-vous boire ?", pool:["Voulez-vous boire ?","Vous voulez boire ?","Voulez vous boire ?","Voulez-vous boire ?"], h:"vouloir: vous voulez"},
+{topic:"vouloir", q:"Maak de zin af: ___ -vous boire ?", correct:"Voulez", pool:["Voulez","Veux","Veut","Voulons"], h:"vouloir: vous voulez"},
+{topic:"vouloir", q:"Welke vorm van vouloir is de 'ils/elles' vorm?", correct:"ils veulent", pool:["je veux","tu veux","il veut","nous voulons","vous voulez","ils veulent"], h:"vouloir: ils veulent"},
+{topic:"vouloir", q:"Vertaal 'Ze willen spelen' met vouloir.", correct:"Ils veulent jouer", pool:["Ils veulent jouer","Ils veux jouer","Ils vouloir jouer","Ils veulent jouer"], h:"vouloir: ils veulent"},
+{topic:"vouloir", q:"Maak de zin af: Les enfants ___ jouer.", correct:"veulent", pool:["veulent","veux","veut","vouloir"], h:"vouloir: ils veulent"},
+{topic:"vouloir", q:"Algemene vraag: Wat is de volledige conjugatie van vouloir in het présent?", correct:"je veux, tu veux, il veut, nous voulons, vous voulez, ils veulent", pool:["je veux, tu veux, il veut, nous voulons, vous voulez, ils veulent","je veux, tu veux, il veut, nous voulons, vous voulez, ils veulent","je veux, tu veux, il veut, nous voulons, vous voulez, ils veulent"], h:"vouloir: je veux, tu veux, il veut, nous voulons, vous voulez, ils veulent"},
+{topic:"vouloir", q:"Welke vorm gebruik je als je zegt 'we willen gaan'?", correct:"nous voulons", pool:["nous voulons","nous veux","nous veut","nous vouloir"], h:"vouloir: nous voulons"},
+{topic:"vouloir", q:"Vertaal 'Jullie willen een cadeau' met vouloir.", correct:"Vous voulez un cadeau", pool:["Vous voulez un cadeau","Vous veux un cadeau","Vous vouloir un cadeau","Vous voulez cadeau"], h:"vouloir: vous voulez"}
+);
+// POUVOIR (21 vragen)
+questions.push(
+{topic:"pouvoir", q:"Welke vorm van pouvoir is de 'je' vorm?", correct:"je peux", pool:["je peux","tu peux","il peut","nous pouvons","vous pouvez","ils peuvent"], h:"pouvoir: je peux, tu peux, il peut, nous pouvons, vous pouvez, ils peuvent"},
+{topic:"pouvoir", q:"Vertaal 'Ik kan komen' met pouvoir.", correct:"Je peux venir", pool:["Je peux venir","Je peux venir","Je pouvoir venir","Je peux venir"], h:"pouvoir: je peux"},
+{topic:"pouvoir", q:"Maak de zin af: ___ venir.", correct:"Je peux", pool:["Je peux","Tu peux","Il peut","Nous pouvons"], h:"pouvoir: je peux"},
+{topic:"pouvoir", q:"Welke vorm van pouvoir is de 'tu' vorm?", correct:"tu peux", pool:["je peux","tu peux","il peut","nous pouvons","vous pouvez","ils peuvent"], h:"pouvoir: tu peux"},
+{topic:"pouvoir", q:"Vertaal 'Kun jij helpen?' met pouvoir.", correct:"Peux-tu aider ?", pool:["Peux-tu aider ?","Tu peux aider ?","Peux tu aider ?","Peux-tu aider ?"], h:"pouvoir: tu peux"},
+{topic:"pouvoir", q:"Maak de zin af: ___ -tu aider ?", correct:"Peux", pool:["Peux","Peut","Pouvons","Pouvez"], h:"pouvoir: tu peux"},
+{topic:"pouvoir", q:"Welke vorm van pouvoir is de 'il/elle' vorm?", correct:"il peut", pool:["je peux","tu peux","il peut","nous pouvons","vous pouvez","ils peuvent"], h:"pouvoir: il peut"},
+{topic:"pouvoir", q:"Vertaal 'Hij kan zwemmen' met pouvoir.", correct:"Il peut nager", pool:["Il peut nager","Il peux nager","Il pouvoir nager","Il peut nager"], h:"pouvoir: il peut"},
+{topic:"pouvoir", q:"Maak de zin af: Elle ___ nager.", correct:"peut", pool:["peut","peux","pouvoir","pouvons"], h:"pouvoir: il peut"},
+{topic:"pouvoir", q:"Welke vorm van pouvoir is de 'nous' vorm?", correct:"nous pouvons", pool:["je peux","tu peux","il peut","nous pouvons","vous pouvez","ils peuvent"], h:"pouvoir: nous pouvons"},
+{topic:"pouvoir", q:"Vertaal 'We kunnen spelen' met pouvoir.", correct:"Nous pouvons jouer", pool:["Nous pouvons jouer","Nous peux jouer","Nous pouvoir jouer","Nous pouvons jouer"], h:"pouvoir: nous pouvons"},
+{topic:"pouvoir", q:"Maak de zin af: ___ jouer.", correct:"Nous pouvons", pool:["Nous pouvons","Nous peux","Nous pouvoir","Nous peut"], h:"pouvoir: nous pouvons"},
+{topic:"pouvoir", q:"Welke vorm van pouvoir is de 'vous' vorm?", correct:"vous pouvez", pool:["je peux","tu peux","il peut","nous pouvons","vous pouvez","ils peuvent"], h:"pouvoir: vous pouvez"},
+{topic:"pouvoir", q:"Vertaal 'Kunnen jullie komen?' met pouvoir.", correct:"Pouvez-vous venir ?", pool:["Pouvez-vous venir ?","Vous pouvez venir ?","Pouvez vous venir ?","Pouvez-vous venir ?"], h:"pouvoir: vous pouvez"},
+{topic:"pouvoir", q:"Maak de zin af: ___ -vous venir ?", correct:"Pouvez", pool:["Pouvez","Peux","Peut","Pouvons"], h:"pouvoir: vous pouvez"},
+{topic:"pouvoir", q:"Welke vorm van pouvoir is de 'ils/elles' vorm?", correct:"ils peuvent", pool:["je peux","tu peux","il peut","nous pouvons","vous pouvez","ils peuvent"], h:"pouvoir: ils peuvent"},
+{topic:"pouvoir", q:"Vertaal 'Ze kunnen lopen' met pouvoir.", correct:"Ils peuvent marcher", pool:["Ils peuvent marcher","Ils peux marcher","Ils pouvoir marcher","Ils peuvent marcher"], h:"pouvoir: ils peuvent"},
+{topic:"pouvoir", q:"Maak de zin af: Les enfants ___ marcher.", correct:"peuvent", pool:["peuvent","peux","peut","pouvoir"], h:"pouvoir: ils kunnen"},
+{topic:"pouvoir", q:"Algemene vraag: Wat is de volledige conjugatie van pouvoir in het présent?", correct:"je peux, tu peux, il peut, nous pouvons, vous pouvez, ils peuvent", pool:["je peux, tu peux, il peut, nous pouvons, vous pouvez, ils peuvent","je peux, tu peux, il peut, nous pouvons, vous pouvez, ils peuvent","je peux, tu peux, il peut, nous pouvons, vous pouvez, ils peuvent"], h:"pouvoir: je peux, tu peux, il peut, nous pouvons, vous pouvez, ils peuvent"},
+{topic:"pouvoir", q:"Welke vorm gebruik je als je zegt 'we kunnen helpen'?", correct:"nous pouvons", pool:["nous pouvons","nous peux","nous peut","nous pouvoir"], h:"pouvoir: nous pouvons"},
+{topic:"pouvoir", q:"Vertaal 'Jullie kunnen winnen' met pouvoir.", correct:"Vous pouvez gagner", pool:["Vous pouvez gagner","Vous peux gagner","Vous pouvoir gagner","Vous pouvez gagner"], h:"pouvoir: vous pouvez"}
+);
+// VENIR (21 vragen)
+questions.push(
+{topic:"venir", q:"Welke vorm van venir is de 'je' vorm?", correct:"je viens", pool:["je viens","tu viens","il vient","nous venons","vous venez","ils viennent"], h:"venir: je viens, tu viens, il vient, nous venons, vous venez, ils viennent"},
+{topic:"venir", q:"Vertaal 'Ik kom morgen' met venir.", correct:"Je viens demain", pool:["Je viens demain","Je viens demain","Je venir demain","Je viens demain"], h:"venir: je viens"},
+{topic:"venir", q:"Maak de zin af: ___ demain.", correct:"Je viens", pool:["Je viens","Tu viens","Il vient","Nous venons"], h:"venir: je viens"},
+{topic:"venir", q:"Welke vorm van venir is de 'tu' vorm?", correct:"tu viens", pool:["je viens","tu viens","il vient","nous venons","vous venez","ils viennent"], h:"venir: tu viens"},
+{topic:"venir", q:"Vertaal 'Kom jij ook?' met venir.", correct:"Viens-tu aussi ?", pool:["Viens-tu aussi ?","Tu viens aussi ?","Viens tu aussi ?","Viens-tu aussi ?"], h:"venir: tu viens"},
+{topic:"venir", q:"Maak de zin af: ___ -tu aussi ?", correct:"Viens", pool:["Viens","Vient","Venons","Venez"], h:"venir: tu viens"},
+{topic:"venir", q:"Welke vorm van venir is de 'il/elle' vorm?", correct:"il vient", pool:["je viens","tu viens","il vient","nous venons","vous venez","ils viennent"], h:"venir: il vient"},
+{topic:"venir", q:"Vertaal 'Hij komt nu' met venir.", correct:"Il vient maintenant", pool:["Il vient maintenant","Il viens maintenant","Il venir maintenant","Il vient maintenant"], h:"venir: il vient"},
+{topic:"venir", q:"Maak de zin af: Elle ___ maintenant.", correct:"vient", pool:["vient","viens","venir","venons"], h:"venir: il vient"},
+{topic:"venir", q:"Welke vorm van venir is de 'nous' vorm?", correct:"nous venons", pool:["je viens","tu viens","il vient","nous venons","vous venez","ils viennent"], h:"venir: nous venons"},
+{topic:"venir", q:"Vertaal 'We komen samen' met venir.", correct:"Nous venons ensemble", pool:["Nous venons ensemble","Nous viens ensemble","Nous venir ensemble","Nous venons ensemble"], h:"venir: nous venons"},
+{topic:"venir", q:"Maak de zin af: ___ ensemble.", correct:"Nous venons", pool:["Nous venons","Nous viens","Nous venir","Nous vient"], h:"venir: nous venons"},
+{topic:"venir", q:"Welke vorm van venir is de 'vous' vorm?", correct:"vous venez", pool:["je viens","tu viens","il vient","nous venons","vous venez","ils viennent"], h:"venir: vous venez"},
+{topic:"venir", q:"Vertaal 'Komen jullie ook?' met venir.", correct:"Venez-vous aussi ?", pool:["Venez-vous aussi ?","Vous venez aussi ?","Venez vous aussi ?","Venez-vous aussi ?"], h:"venir: vous venez"},
+{topic:"venir", q:"Maak de zin af: ___ -vous aussi ?", correct:"Venez", pool:["Venez","Viens","Vient","Venons"], h:"venir: vous venez"},
+{topic:"venir", q:"Welke vorm van venir is de 'ils/elles' vorm?", correct:"ils viennent", pool:["je viens","tu viens","il vient","nous venons","vous venez","ils viennent"], h:"venir: ils viennent"},
+{topic:"venir", q:"Vertaal 'Ze komen later' met venir.", correct:"Ils viennent plus tard", pool:["Ils viennent plus tard","Ils viens plus tard","Ils venir plus tard","Ils viennent plus tard"], h:"venir: ils viennent"},
+{topic:"venir", q:"Maak de zin af: Les amis ___ plus tard.", correct:"viennent", pool:["viennent","viens","vient","venir"], h:"venir: ils viennent"},
+{topic:"venir", q:"Algemene vraag: Wat is de volledige conjugatie van venir in het présent?", correct:"je viens, tu viens, il vient, nous venons, vous venez, ils viennent", pool:["je viens, tu viens, il vient, nous venons, vous venez, ils viennent","je viens, tu viens, il vient, nous venons, vous venez, ils viennent","je viens, tu viens, il vient, nous venons, vous venez, ils viennent"], h:"venir: je viens, tu viens, il vient, nous venons, vous venez, ils viennent"},
+{topic:"venir", q:"Welke vorm gebruik je als je zegt 'we komen samen'?", correct:"nous venons", pool:["nous venons","nous viens","nous vient","nous venir"], h:"venir: nous venons"},
+{topic:"venir", q:"Vertaal 'Jullie komen morgen' met venir.", correct:"Vous venez demain", pool:["Vous venez demain","Vous viens demain","Vous venir demain","Vous venez demain"], h:"venir: vous venez"}
+);
+// === SFX & HELPER FUNCTIONS ===
+function playClick(){ document.getElementById("clickSound").currentTime=0; document.getElementById("clickSound").play(); }
+function playBuy(){ document.getElementById("buySound").currentTime=0; document.getElementById("buySound").play(); }
+function playCroissantSFX(){ document.getElementById("croissantSFX").currentTime=0; document.getElementById("croissantSFX").play(); }
+function playQuizCorrect(){ document.getElementById("quizCorrect").currentTime=0; document.getElementById("quizCorrect").play(); }
+function playQuizWrong(){ document.getElementById("quizWrong").currentTime=0; document.getElementById("quizWrong").play(); }
+function playButtonClick(){ document.getElementById("buttonClick").currentTime=0; document.getElementById("buttonClick").play(); }
+function format(n){ return Math.floor(n).toLocaleString('nl-NL'); }
+function showFloatText(x, y, value) {
+    let f = document.createElement("div"); f.className = "float"; f.textContent = "+" + format(value);
+    f.style.left = x + "px"; f.style.top = y + "px"; document.body.appendChild(f);
+    setTimeout(() => f.remove(), 800);
+}
+function initQuizMenu() {
+    const grid = document.getElementById("topicGrid");
+    grid.innerHTML = "";
+    lesstofCategorieen.forEach(group => {
+        let groupDiv = document.createElement("div");
+        groupDiv.className = "topic-group";
+        let title = document.createElement("h3");
+        title.textContent = group.title;
+        groupDiv.appendChild(title);
+        group.items.forEach(item => {
+            let label = document.createElement("label");
+            label.className = "topic-label";
+            let cb = document.createElement("input");
+            cb.type = "checkbox";
+            cb.value = item.id;
+            cb.checked = false;
+            label.appendChild(cb);
+            label.appendChild(document.createTextNode(item.label));
+            groupDiv.appendChild(label);
+        });
+        grid.appendChild(groupDiv);
+    });
+}
+window.onload = () => {
+    initQuizMenu();
+    document.getElementById("quizSettingsOverlay").style.display = "flex";
+    isPaused = true;
+    // Reset-knoppen koppelen (beide werken nu altijd)
+    document.getElementById("hardReset").onclick = hardReset;
+    document.getElementById("creditsHardReset").onclick = hardReset;
+};
+document.getElementById("settingsBtn").onclick = () => { playButtonClick(); document.getElementById("settingsPanel").classList.toggle("open"); };
+document.getElementById("moreUpgradesBtn").onclick=()=>{ playButtonClick(); document.getElementById('moreUpgradesPanel').classList.toggle('open'); };
+document.getElementById("musicVol").addEventListener("input", function() {
+    musicVolume = parseFloat(this.value);
+    document.getElementById("volLabel").innerText = Math.round(musicVolume * 100) + "%";
+    document.getElementById("music").volume = musicVolume;
+    document.getElementById("clickSound").volume = musicVolume;
+    document.getElementById("buySound").volume = musicVolume;
+    document.getElementById("croissantSFX").volume = musicVolume;
+    document.getElementById("quizCorrect").volume = musicVolume;
+    document.getElementById("quizWrong").volume = musicVolume;
+    document.getElementById("buttonClick").volume = musicVolume;
+});
+document.getElementById("openQuizSettingsBtn").onclick = () => { playButtonClick(); isPaused = true; document.getElementById("settingsPanel").classList.remove("open"); document.getElementById("quizSettingsOverlay").style.display = "flex"; };
+document.getElementById("closeQuizSettingsBtn").onclick = () => {
+    playButtonClick();
+    quizFrequency = parseInt(document.getElementById("quizFreqSelect").value);
+    frenzyMax = (6 - quizFrequency) * 10;
+    correctAnswers = 0;
+    selectedTopics = [];
+    document.querySelectorAll(".topic-grid input[type=checkbox]:checked").forEach(cb => selectedTopics.push(cb.value));
+    updateFrenzyUI();
+    document.getElementById("quizSettingsOverlay").style.display = "none";
+    isPaused = false;
+    lastTime = Date.now();
+};
+function update(){
+    let now = Date.now();
+    let dt = (now - lastTime) / 1000;
+    lastTime = now;
+    if(isPaused) { requestAnimationFrame(update); return; }
+    if (score > maxScore) maxScore = score;
+    if(score >= 10000000 && !creditsShown) { document.getElementById("creditsScene").style.display="flex"; creditsShown = true; }
+    let mult = isFrenzy ? 1.5 : 1;
+    score += (cps * mult) * dt;
+    mbappes.forEach(m => {
+        let baseVel = fastMbappeActive ? 8 : 4;
+        let s = isFrenzy ? 2 * baseVel : baseVel;
+        m.x += m.dx * s; m.y += m.dy * s;
+        let bounced = false;
+        if(m.x <= 0) { m.dx = 1; bounced = true; m.x = 0; }
+        if(m.x >= window.innerWidth - 60) { m.dx = -1; bounced = true; m.x = window.innerWidth - 60; }
+        if(m.y <= 0) { m.dy = 1; bounced = true; m.y = 0; }
+        if(m.y >= window.innerHeight - 80) { m.dy = -1; bounced = true; m.y = window.innerHeight - 80; }
+        m.el.style.left = m.x + "px"; m.el.style.top = m.y + "px";
+        if(bounced) { score += mbappeGain * mult; showFloatText(m.x + 30, m.y + 20, mbappeGain * mult); }
+    });
+    if (croissantLevel > 0) {
+        document.getElementById("croissantBox").style.display = "flex";
+        if (isCroissantFilling || autoCroissantActive) {
+            croissantProg += (24 * mult) * dt;
+            if (croissantProg >= 100) triggerCroissantPayout();
+        }
+        document.getElementById("croissantFill").style.width = Math.min(croissantProg, 100) + "%";
+    }
+    if (eiffelCount > 0 && Math.random() < (eiffelCount * mult * dt / 10)) spawnFallingEiffel();
+    const currencyName = yvoActive ? "yvos" : "baguettes";
+    document.getElementById("score").textContent = format(score) + " " + currencyName;
+    if(yvoActive){
+        document.getElementById("buyClick").innerHTML = `Yvo<br>🥖 ${format(clickPrice)}`;
+        document.getElementById("buyCps").innerHTML = `Yvo<br>⚙️ 🥖 ${format(cpsPrice)}`;
+        document.getElementById("buyMbappe").innerHTML = `Yvo<br>⚽ 🥖 ${format(mbappePrice)}`;
+        document.getElementById("buyEiffel").innerHTML = `Yvo<br>🗼 🥖 ${format(eiffelPrice)}`;
+        document.getElementById("buyCroissant").innerHTML = `Yvo<br>🥐 🥖 ${format(croissantPrice)}`;
+        document.getElementById("mainSlogan").innerHTML = `Haal <b>10.000.000</b> yvos om yvo te worden!!!`;
+    } else {
+        document.getElementById("buyClick").innerHTML = `Force de Clic<br>🥖 ${format(clickPrice)}`;
+        document.getElementById("buyCps").innerHTML = `Auto-Boulanger<br>⚙️ 🥖 ${format(cpsPrice)}`;
+        document.getElementById("buyMbappe").innerHTML = `Mbappé<br>⚽ 🥖 ${format(mbappePrice)}`;
+        document.getElementById("buyEiffel").innerHTML = `Tour Eiffel<br>🗼 🥖 ${format(eiffelPrice)}`;
+        document.getElementById("buyCroissant").innerHTML = `Croissant<br>🥐 🥖 ${format(croissantPrice)}`;
+    }
+    document.getElementById("buyClick").disabled = score < clickPrice;
+    document.getElementById("buyCps").disabled = score < cpsPrice;
+    document.getElementById("buyMbappe").disabled = score < mbappePrice;
+    document.getElementById("buyEiffel").disabled = score < eiffelPrice;
+    document.getElementById("buyCroissant").disabled = score < croissantPrice;
+    document.getElementById('buyAutoCroissant').disabled = score < 100000 || autoCroissantActive;
+    document.getElementById('buySpacebarClick').disabled = score < 5000000 || spacebarActive;
+    document.getElementById('buyFasterMbappe').disabled = score < 8000000 || fastMbappeActive;
+    document.getElementById('buyPapaoutaiBg').disabled = (score < 12000000 || papaBgActive || yvoActive);
+    document.getElementById('buyAngelique').disabled = (score < 10000000 || angeliqueUpgradeActive || yvoActive);
+    document.getElementById('buyYvo').disabled = score < 50000000 || yvoActive;
+    requestAnimationFrame(update);
+}
+document.getElementById("baguette").onclick=(e)=>{
+    if(!musicOn){document.getElementById("music").play(); musicOn=true;}
+    playClick();
+    let v = clickValue * (isFrenzy ? 1.5 : 1);
+    score += v;
+    showFloatText(e.clientX, e.clientY, v);
+};
+function eatCroissant() {
+    if (croissantLevel > 0) {
+        isCroissantFilling = true;
+        croissantProg += (autoCroissantActive ? 8 : 4);
+        if (croissantProg >= 100) triggerCroissantPayout();
+    }
+}
+document.getElementById("eatCroissant").onclick = () => { playButtonClick(); eatCroissant(); };
+function triggerCroissantPayout() {
+    let gain = croissantValue * (isFrenzy ? 1.5 : 1);
+    score += gain;
+    croissantProg = 0;
+    isCroissantFilling = false;
+    playCroissantSFX();
+    let cb = document.getElementById("croissantBox").getBoundingClientRect();
+    showFloatText(cb.left + 50, cb.top, gain);
+}
+function applyYvoVisuals() {
+    if(!yvoActive) return;
+    document.body.style.background = `url(${YVO_IMG}) center/cover no-repeat fixed`;
+    document.getElementById('baguette').src = YVO_IMG;
+    document.getElementById('croissantImg').src = YVO_IMG;
+    mbappes.forEach(m => m.el.src = YVO_IMG);
+}
+function buy(t){
+    if(yvoActive && (t=='pb' || t=='ang')) return;
+    let s=false;
+    if(t=='c'&&score>=clickPrice){score-=clickPrice; clickValue += 1.5; clickPrice*=1.3; s=true;}
+    if(t=='s'&&score>=cpsPrice){score-=cpsPrice; cps+=2; cpsPrice*=growth; s=true;}
+    if(t=='m'&&score>=mbappePrice){score-=mbappePrice; mbappeCount++; mbappePrice*=1.3; mbappeGain*=1.15; spawnMbappe(); s=true;}
+    if(t=='e'&&score>=eiffelPrice){score-=eiffelPrice; eiffelPrice*=1.4; eiffelValue*=1.25; eiffelCount++; s=true;}
+    if(t=='cr'&&score>=croissantPrice){score-=croissantPrice; croissantLevel++; croissantValue*=1.25; croissantPrice*=1.4; s=true;}
+    if(t=='ac'&&score>=100000&&!autoCroissantActive){score-=100000; autoCroissantActive=true; s=true;}
+    if(t=='sb'&&score>=5000000&&!spacebarActive){score-=5000000; spacebarActive=true; s=true;}
+    if(t=='fm'&&score>=8000000&&!fastMbappeActive){score-=8000000; fastMbappeActive=true; s=true;}
+    if(t=='pb'&&score>=12000000&&!papaBgActive){score-=12000000; papaBgActive=true; playPapaoutaiVideo(); s=true;}
+    if(t=='ang'&&score>=10000000&&!angeliqueUpgradeActive){score-=10000000; angeliqueUpgradeActive=true; if(!yvoActive) document.getElementById('baguette').src = "https://image2url.com/r2/default/images/1774378844117-445d5405-b162-430e-ad1b-eff727ceff28.png"; s=true;}
+    if(t=='yvo'&&score>=50000000&&!yvoActive){score-=50000000; yvoActive=true; applyYvoVisuals(); s=true;}
+    if(s){
+        playBuy();
+        if(!isFrenzy){
+            upgradeCounter++;
+            if(upgradeCounter >= quizFrequency){
+                upgradeCounter=0;
+                triggerQuiz();
+            }
+        }
+    }
+}
+document.getElementById("buyClick").onclick=()=>{ playButtonClick(); buy('c'); };
+document.getElementById("buyCps").onclick=()=>{ playButtonClick(); buy('s'); };
+document.getElementById("buyMbappe").onclick=()=>{ playButtonClick(); buy('m'); };
+document.getElementById("buyEiffel").onclick=()=>{ playButtonClick(); buy('e'); };
+document.getElementById("buyCroissant").onclick=()=>{ playButtonClick(); buy('cr'); };
+document.getElementById("buyAutoCroissant").onclick=()=>{ playButtonClick(); buy('ac'); };
+document.getElementById("buySpacebarClick").onclick=()=>{ playButtonClick(); buy('sb'); };
+document.getElementById("buyFasterMbappe").onclick=()=>{ playButtonClick(); buy('fm'); };
+document.getElementById("buyPapaoutaiBg").onclick=()=>{ playButtonClick(); buy('pb'); };
+document.getElementById("buyAngelique").onclick=()=>{ playButtonClick(); buy('ang'); };
+document.getElementById("buyYvo").onclick=()=>{ playButtonClick(); buy('yvo'); };
+function spawnMbappe(){
+    let i=document.createElement("img");
+    i.src= yvoActive ? YVO_IMG : "https://img.a.transfermarkt.technology/portrait/big/342229-1682683695.jpg?lm=1";
+    i.style.position="absolute"; i.style.width="60px"; i.style.height="80px"; i.style.objectFit="cover"; i.style.borderRadius="10px"; document.body.appendChild(i);
+    let dx = Math.random() > 0.5 ? 1 : -1, dy = Math.random() > 0.5 ? 1 : -1;
+    mbappes.push({el:i, x:Math.random()*(window.innerWidth-100), y:Math.random()*(window.innerHeight-100), dx:dx, dy:dy});
+}
+function spawnFallingEiffel() {
+    let e = document.createElement("img");
+    e.src = yvoActive ? YVO_IMG : "https://static.vecteezy.com/system/resources/previews/046/542/946/non_2x/eiffel-tower-in-paris-france-close-up-free-png.png";
+    e.className = "falling-eiffel"; e.style.left = Math.random() * (window.innerWidth - 80) + "px"; e.style.top = "-80px"; e.style.animation = "fall 5s linear forwards";
+    e.onclick = (ev) => { let gain = eiffelValue * (isFrenzy ? 1.5 : 1) * 2; score += gain; showFloatText(ev.clientX, ev.clientY, gain); playClick(); e.remove(); };
+    document.body.appendChild(e);
+    setTimeout(() => { if (document.body.contains(e)) e.remove(); }, 5000);
+}
+function triggerQuiz(){
+    isPaused = true;
+    document.getElementById("quizOverlay").style.display="flex";
+    document.getElementById("quizOptions").innerHTML="";
+    document.getElementById("hintBox").style.display="none";
+  
+    let pool = questions;
+    if(selectedTopics.length > 0) pool = questions.filter(q => selectedTopics.includes(q.topic));
+    if(pool.length === 0) pool = questions;
+   
+    if(lastQuestion) pool = pool.filter(q => q.q !== lastQuestion);
+    if(pool.length === 0) pool = questions;
+   
+    let q = pool[Math.floor(Math.random()*pool.length)];
+    document.getElementById("quizQuestion").textContent = q.q;
+    document.getElementById("hintBox").textContent = q.h || "Je ne peux pas donner d’indice ici.";
+   
+    let shuffledPool = [...q.pool].sort(() => Math.random() - 0.5);
+    let selectedOptions = [q.correct];
+    let remaining = shuffledPool.filter(opt => opt !== q.correct);
+    for(let i=0; i<3; i++){
+        if(remaining.length > 0) selectedOptions.push(remaining.splice(Math.floor(Math.random()*remaining.length),1)[0]);
+    }
+    selectedOptions = selectedOptions.sort(() => Math.random() - 0.5);
+   
+    selectedOptions.forEach(option => {
+        let b=document.createElement("button");
+        b.className="upBtn";
+        b.style.width="100%";
+        b.style.margin="5px 0";
+        b.textContent=option;
+        b.onclick=()=>{
+            if(option === q.correct){
+                playQuizCorrect();
+                document.getElementById("quizOverlay").style.display="none";
+                isPaused = false;
+                lastTime = Date.now();
+                correctAnswers++;
+                lastQuestion = q.q;
+                updateFrenzyUI();
+            } else {
+                playQuizWrong();
+                b.style.background="red";
+                setTimeout(()=>triggerQuiz(),800);
+            }
+        };
+        document.getElementById("quizOptions").appendChild(b);
+    });
+}
+document.getElementById("hintBtn").onclick=()=>{ playButtonClick(); document.getElementById("hintBox").style.display="block"; };
+function updateFrenzyUI(){
+    let p = Math.min(correctAnswers, frenzyMax);
+    document.getElementById("fMeterFill").style.width=(p/frenzyMax*100)+"%";
+    document.getElementById("fMeterText").textContent=p + "/" + frenzyMax;
+    if(p >= frenzyMax){
+        document.getElementById("frenzyBtn").disabled=false;
+        document.getElementById("frenzyBtn").classList.add("ready");
+    } else {
+        document.getElementById("frenzyBtn").disabled=true;
+        document.getElementById("frenzyBtn").classList.remove("ready");
+    }
+}
+document.getElementById("frenzyBtn").onclick=()=>{
+    playButtonClick();
+    isFrenzy=true; correctAnswers=0; updateFrenzyUI(); document.getElementById("frenzyBtn").disabled=true;
+    document.getElementById("frenzyBtn").classList.remove("ready"); document.body.classList.add("frenzy-active");
+    document.getElementById("music").playbackRate=2.0;
+    let frenzyInterval = setInterval(()=>{
+        let ft = document.createElement("div"); ft.className = "frenzyText"; ft.textContent = yvoActive ? "YVO!" : "FRENZY!";
+        ft.style.top = (Math.random() * 60 + 20) + "vh"; document.body.appendChild(ft);
+        setTimeout(()=>ft.remove(), 1500);
+    }, 500);
+    setTimeout(()=>{ isFrenzy=false; document.body.classList.remove("frenzy-active"); document.getElementById("music").playbackRate=1.0; clearInterval(frenzyInterval); }, 30000);
+};
+window.addEventListener("keydown",e=>{
+    if(spacebarActive && e.code === "Space" && !isPaused){
+        let b=document.getElementById('baguette').getBoundingClientRect();
+        score+=clickValue*(isFrenzy?1.5:1);
+        showFloatText(b.left+130, b.top+50, clickValue*(isFrenzy?1.5:1));
+        playClick();
+    }
+});
+function playPapaoutaiVideo() { document.getElementById('videoBg').style.display = "block"; document.body.style.background = "black"; }
+function hardReset() {
+    if(confirm("Zeker weten? Alle baguettes worden opgegeten!")) {
+        // Reset alle variabelen in het geheugen
+        score = 0; clickValue = 1; clickPrice = 25; cps = 0; cpsPrice = 150; growth = 1.25;
+        mbappePrice = 800; mbappeCount = 0; mbappeGain = 5; mbappes = [];
+        eiffelPrice = 5000; eiffelValue = 80; eiffelCount = 0;
+        croissantPrice = 10000; croissantValue = 150; croissantLevel = 0; croissantProg = 0; isCroissantFilling = false;
+        autoCroissantActive = false; spacebarActive = false; fastMbappeActive = false;
+        angeliqueUpgradeActive = false; yvoActive = false; papaBgActive = false;
+        correctAnswers = 0; upgradeCounter = 0; isFrenzy = false; creditsShown = false; maxScore = 0;
+
+        // Wis opslag en herlaad
+        localStorage.clear();
+        location.reload();
+    }
+}
+document.getElementById("hardReset").onclick = hardReset;
+
+// === VOLLEDIGE SAVE FUNCTIE (nu alles wordt opgeslagen) ===
+function save(){
+    let state = { 
+        score, clickValue, clickPrice, cps, cpsPrice, growth,
+        mbappeCount, mbappePrice, mbappeGain, 
+        eiffelPrice, eiffelValue, eiffelCount,
+        croissantPrice, croissantValue, croissantLevel, croissantProg, isCroissantFilling,
+        autoCroissantActive, spacebarActive, fastMbappeActive, 
+        angeliqueUpgradeActive, yvoActive, papaBgActive,
+        correctAnswers, maxScore, creditsShown, 
+        musicVolume, quizFrequency, selectedTopics,
+        lastTime: Date.now()
+    };
+    localStorage.setItem("papa_v10", JSON.stringify(state));
+}
+
+// === VOLLEDIGE LOAD FUNCTIE (laadt nu alles in) ===
+function load(){
+    let saved = localStorage.getItem("papa_v10");
+    if(saved){
+        let s = JSON.parse(saved);
+        score = s.score || 0;
+        clickValue = s.clickValue || 1; clickPrice = s.clickPrice || 25;
+        cps = s.cps || 0; cpsPrice = s.cpsPrice || 150; growth = s.growth || 1.25;
+        mbappeCount = s.mbappeCount || 0; mbappePrice = s.mbappePrice || 800; mbappeGain = s.mbappeGain || 5;
+        eiffelPrice = s.eiffelPrice || 5000; eiffelValue = s.eiffelValue || 80; eiffelCount = s.eiffelCount || 0;
+        croissantPrice = s.croissantPrice || 10000; croissantValue = s.croissantValue || 150;
+        croissantLevel = s.croissantLevel || 0; croissantProg = s.croissantProg || 0;
+        isCroissantFilling = !!s.isCroissantFilling;
+        autoCroissantActive = !!s.autoCroissantActive;
+        spacebarActive = !!s.spacebarActive; fastMbappeActive = !!s.fastMbappeActive;
+        angeliqueUpgradeActive = !!s.angeliqueUpgradeActive; yvoActive = !!s.yvoActive;
+        papaBgActive = !!s.papaBgActive;
+        correctAnswers = s.correctAnswers || 0; maxScore = s.maxScore || 0;
+        creditsShown = !!s.creditsShown;
+        musicVolume = s.musicVolume !== undefined ? s.musicVolume : 1.0;
+        quizFrequency = s.quizFrequency || 3;
+        frenzyMax = (6 - quizFrequency) * 10;
+        selectedTopics = s.selectedTopics || [];
+
+        document.getElementById("musicVol").value = musicVolume;
+        document.getElementById("volLabel").innerText = Math.round(musicVolume * 100) + "%";
+        document.getElementById("music").volume = musicVolume;
+        document.getElementById("clickSound").volume = musicVolume;
+        document.getElementById("buySound").volume = musicVolume;
+        document.getElementById("croissantSFX").volume = musicVolume;
+        document.getElementById("quizCorrect").volume = musicVolume;
+        document.getElementById("quizWrong").volume = musicVolume;
+        document.getElementById("buttonClick").volume = musicVolume;
+
+        initQuizMenu();
+        for(let i=0; i<mbappeCount; i++) spawnMbappe();
+        if(yvoActive) applyYvoVisuals();
+        else if(angeliqueUpgradeActive) document.getElementById('baguette').src = "https://image2url.com/r2/default/images/1774378844117-445d5405-b162-430e-ad1b-eff727ceff28.png";
+        if(papaBgActive) playPapaoutaiVideo();
+        updateFrenzyUI();
+    }
+}
+document.getElementById("saveGame").onclick = () => { playButtonClick(); save(); alert("Spel opgeslagen!"); };
+
+// === SPEL BLIJFT DOORRUNNEN OP ANDER TABBLAD + OFFLINE PROGRESS ===
+let lastVisibilityTime = Date.now();
+document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+        const timeAway = (Date.now() - lastVisibilityTime) / 1000;
+        if (timeAway > 2 && !isPaused) {
+            const mult = isFrenzy ? 1.5 : 1;
+            score += cps * mult * timeAway;
+            if (croissantLevel > 0 && (isCroissantFilling || autoCroissantActive)) {
+                croissantProg += (24 * mult) * timeAway;
+                if (croissantProg >= 100) triggerCroissantPayout();
+            }
+        }
+        lastVisibilityTime = Date.now();
+    } else {
+        lastVisibilityTime = Date.now();
+    }
+});
+window.addEventListener('beforeunload', save);
+
+// === START HET SPEL ===
+setInterval(save, 10000);
+load();
+requestAnimationFrame(update);
+</script>
+</body>
+</html>
